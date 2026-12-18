@@ -1,69 +1,215 @@
-import Image from "next/image";
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { supabase } from '@/supabase'
 
 export default function Home() {
+  const [loading, setLoading] = useState(true)
+  const [email, setEmail] = useState('')
+  const [userId, setUserId] = useState('')
+  const [sections, setSections] = useState<any[]>([])
+  const [lessons, setLessons] = useState<any[]>([])
+  const [progress, setProgress] = useState<any[]>([])
+  const [questions, setQuestions] = useState<any[]>([])
+  const [options, setOptions] = useState<any[]>([])
+  const [query, setQuery] = useState('')
+  const [answers, setAnswers] = useState<Record<number, number>>({})
+  const [results, setResults] = useState<Record<number, boolean>>({})
+  const router = useRouter()
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (!data.session) {
+        router.replace('/login')
+        return
+      }
+      setEmail(data.session.user.email ?? '')
+      setUserId(data.session.user.id)
+      Promise.all([
+        supabase.from('sections').select('*').order('sort_order', { ascending: true }),
+        supabase.from('lessons').select('*').order('sort_order', { ascending: true }),
+        supabase.from('lesson_progress').select('*').eq('user_id', data.session.user.id),
+        supabase.from('quiz_questions').select('*'),
+        supabase.from('quiz_options').select('*'),
+      ]).then(([s, l, p, q, o]) => {
+        setSections(s.data ?? [])
+        setLessons(l.data ?? [])
+        setProgress(p.data ?? [])
+        setQuestions(q.data ?? [])
+        setOptions(o.data ?? [])
+        setLoading(false)
+      })
+    })
+  }, [router])
+
+  async function handleLogout() {
+    await supabase.auth.signOut()
+    router.replace('/login')
+  }
+
+  async function markCompleted(lessonId: number) {
+    const { error } = await supabase
+      .from('lesson_progress')
+      .insert({ user_id: userId, lesson_id: lessonId, completed: true })
+    if (!error) {
+      const { data } = await supabase
+        .from('lesson_progress')
+        .select('*')
+        .eq('user_id', userId)
+      setProgress(data ?? [])
+    }
+  }
+
+  function isCompleted(lessonId: number) {
+    return progress.some((p) => p.lesson_id === lessonId)
+  }
+
+  function checkAnswer(questionId: number) {
+    const chosenId = answers[questionId]
+    if (!chosenId) return
+    const chosen = options.find((o) => o.id === chosenId)
+    setResults((prev) => ({ ...prev, [questionId]: !!chosen?.is_correct }))
+  }
+
+  if (loading) return <p className="p-6">Загрузка...</p>
+
+  const q = query.trim().toLowerCase()
+  const filteredLessons = q
+    ? lessons.filter(
+        (l) =>
+          l.title.toLowerCase().includes(q) ||
+          (l.content ?? '').toLowerCase().includes(q)
+      )
+    : lessons
+
+  const totalLessons = lessons.length
+  const completedCount = progress.length
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen p-6">
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-bold">Batoni Staff</h1>
+        <div className="flex items-center gap-3 text-sm">
+          <span className="text-zinc-500">{email}</span>
+          <button onClick={handleLogout} className="border px-3 py-1 rounded hover:bg-zinc-100">
+            Выйти
+          </button>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+
+      <p className="text-sm text-zinc-600 mb-4">
+        Пройдено: {completedCount} из {totalLessons}
+      </p>
+
+      <input
+        type="text"
+        placeholder="Поиск по урокам..."
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        className="border p-2 w-full max-w-md rounded mb-4"
+      />
+
+      {q && (
+        <div className="mb-4">
+          <p className="text-sm text-zinc-500 mb-2">Найдено уроков: {filteredLessons.length}</p>
+          <div className="space-y-2">
+            {filteredLessons.map((l) => (
+              <details key={l.id} className="border rounded p-2">
+                <summary className="cursor-pointer font-medium">{l.title}</summary>
+                <div className="mt-2 whitespace-pre-wrap text-sm text-zinc-700">{l.content}</div>
+                {l.image_url && (
+                  <img src={l.image_url} alt="" className="mt-3 max-w-full rounded" />
+                )}
+              </details>
+            ))}
+          </div>
         </div>
-      </main>
-    </div>
-  );
+      )}
+
+      {!q && (
+        <div className="space-y-4">
+          {sections.map((s) => (
+            <div key={s.id} className="border p-4 rounded">
+              <h2 className="text-xl font-semibold">{s.title}</h2>
+              {s.description && <p className="text-sm text-zinc-500 mb-2">{s.description}</p>}
+              <div className="mt-2 space-y-2">
+                {lessons
+                  .filter((l) => l.section_id === s.id)
+                  .map((l) => {
+                    const lessonQuestions = questions.filter((qq) => qq.lesson_id === l.id)
+                    return (
+                      <details key={l.id} className="border rounded p-2">
+                        <summary className="cursor-pointer font-medium">
+                          {isCompleted(l.id) ? '✅ ' : ''}
+                          {l.title}
+                        </summary>
+                        <div className="mt-2 whitespace-pre-wrap text-sm text-zinc-700">{l.content}</div>
+                        {l.image_url && (
+                          <img src={l.image_url} alt="" className="mt-3 max-w-full rounded" />
+                        )}
+                        {!isCompleted(l.id) && (
+                          <button
+                            onClick={() => markCompleted(l.id)}
+                            className="mt-3 bg-green-600 text-white px-3 py-1 rounded text-sm"
+                          >
+                            Отметить как изучено
+                          </button>
+                        )}
+
+                        {lessonQuestions.length > 0 && (
+                          <div className="mt-4 border-t pt-3">
+                            <h3 className="font-semibold mb-2">Проверь себя</h3>
+                            {lessonQuestions.map((qq) => {
+                              const qOptions = options.filter((o) => o.question_id === qq.id)
+                              const result = results[qq.id]
+                              return (
+                                <div key={qq.id} className="mb-4">
+                                  <p className="text-sm font-medium mb-1">{qq.question}</p>
+                                  <div className="space-y-1">
+                                    {qOptions.map((o) => (
+                                      <label key={o.id} className="flex items-center gap-2 text-sm">
+                                        <input
+                                          type="radio"
+                                          name={`question-${qq.id}`}
+                                          checked={answers[qq.id] === o.id}
+                                          onChange={() =>
+                                            setAnswers((prev) => ({ ...prev, [qq.id]: o.id }))
+                                          }
+                                        />
+                                        {o.option_text}
+                                      </label>
+                                    ))}
+                                  </div>
+                                  <button
+                                    onClick={() => checkAnswer(qq.id)}
+                                    className="mt-2 bg-blue-600 text-white px-3 py-1 rounded text-sm"
+                                  >
+                                    Проверить
+                                  </button>
+                                  {result !== undefined && (
+                                    <p
+                                      className={`mt-2 text-sm font-medium ${
+                                        result ? 'text-green-600' : 'text-red-600'
+                                      }`}
+                                    >
+                                      {result ? '✅ Правильно!' : '❌ Неправильно'}
+                                    </p>
+                                  )}
+                                </div>
+                              )
+                            })}
+                          </div>
+                        )}
+                      </details>
+                    )
+                  })}
+              </div>
+            </div>
+          ))}
+          {sections.length === 0 && <p className="text-zinc-500">Разделов пока нет</p>}
+        </div>
+      )}
+    </main>
+  )
 }
