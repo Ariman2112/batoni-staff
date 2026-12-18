@@ -87,24 +87,23 @@ export default function Home() {
   const completedCount = progress.length
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 sm:p-8">
-      <div className="max-w-2xl mx-auto">
-        <header className="flex items-center justify-between mb-6">
+    <main className="min-h-screen bg-slate-100 pb-10">
+      <header className="bg-slate-900 text-white px-4 py-4 shadow-md">
+        <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Batoni Staff</h1>
-            <p className="text-sm text-slate-500">База знаний для сотрудников</p>
+            <h1 className="text-xl font-bold tracking-tight">Batoni Staff</h1>
+            <p className="text-xs text-slate-400">База знаний для сотрудников</p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-400 hidden sm:inline">{email}</span>
-            <button
-              onClick={handleLogout}
-              className="border border-slate-300 px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-slate-100"
-            >
-              Выйти
-            </button>
-          </div>
-        </header>
+          <button
+            onClick={handleLogout}
+            className="border border-slate-600 px-3 py-1.5 rounded-lg text-sm text-slate-200 hover:bg-slate-800"
+          >
+            Выйти
+          </button>
+        </div>
+      </header>
 
+      <div className="max-w-2xl mx-auto p-4">
         <div className="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-slate-200">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-600">Твой прогресс</span>
