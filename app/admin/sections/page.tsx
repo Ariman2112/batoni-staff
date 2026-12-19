@@ -9,6 +9,7 @@ export default function AdminSectionsPage() {
   const [sections, setSections] = useState<any[]>([])
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [editingId, setEditingId] = useState<number | null>(null)
   const [message, setMessage] = useState('')
   const router = useRouter()
 
@@ -28,34 +29,70 @@ export default function AdminSectionsPage() {
             router.replace('/')
             return
           }
-          supabase
-            .from('sections')
-            .select('*')
-            .order('sort_order', { ascending: true })
-            .then(({ data: s }) => {
-              setSections(s ?? [])
-              setLoading(false)
-            })
+          loadSections()
+          setLoading(false)
         })
     })
   }, [router])
 
-  async function handleAdd(e: React.FormEvent) {
-    e.preventDefault()
-    const { error } = await supabase
+  async function loadSections() {
+    const { data } = await supabase
       .from('sections')
-      .insert({ title, description })
-    if (error) {
-      setMessage('Ошибка: ' + error.message)
-    } else {
-      setMessage('Раздел добавлен!')
-      setTitle('')
-      setDescription('')
-      const { data } = await supabase
+      .select('*')
+      .order('sort_order', { ascending: true })
+    setSections(data ?? [])
+  }
+
+  function startEdit(s: any) {
+    setEditingId(s.id)
+    setTitle(s.title)
+    setDescription(s.description ?? '')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function cancelEdit() {
+    setEditingId(null)
+    setTitle('')
+    setDescription('')
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (editingId) {
+      const { error } = await supabase
         .from('sections')
-        .select('*')
-        .order('sort_order', { ascending: true })
-      setSections(data ?? [])
+        .update({ title, description })
+        .eq('id', editingId)
+      if (error) {
+        setMessage('Ошибка: ' + error.message)
+      } else {
+        setMessage('Раздел обновлён!')
+        cancelEdit()
+        loadSections()
+      }
+    } else {
+      const { error } = await supabase
+        .from('sections')
+        .insert({ title, description })
+      if (error) {
+        setMessage('Ошибка: ' + error.message)
+      } else {
+        setMessage('Раздел добавлен!')
+        setTitle('')
+        setDescription('')
+        loadSections()
+      }
+    }
+  }
+
+  async function handleDelete(s: any) {
+    if (!confirm('Удалить раздел "' + s.title + '"? Все уроки в нём тоже удалятся.')) return
+    const { error } = await supabase.from('sections').delete().eq('id', s.id)
+    if (error) {
+      setMessage('Ошибка удаления: ' + error.message)
+    } else {
+      setMessage('Раздел удалён')
+      loadSections()
     }
   }
 
@@ -72,8 +109,10 @@ export default function AdminSectionsPage() {
 
       <div className="max-w-2xl mx-auto p-4 space-y-4">
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <h2 className="text-lg font-semibold text-slate-900 mb-3">Новый раздел</h2>
-          <form onSubmit={handleAdd} className="space-y-3">
+          <h2 className="text-lg font-semibold text-slate-900 mb-3">
+            {editingId ? 'Редактировать раздел' : 'Новый раздел'}
+          </h2>
+          <form onSubmit={handleSubmit} className="space-y-3">
             <input
               type="text"
               placeholder="Название раздела"
@@ -88,9 +127,20 @@ export default function AdminSectionsPage() {
               onChange={(e) => setDescription(e.target.value)}
               className="border border-slate-300 p-2 w-full rounded-lg"
             />
-            <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">
-              Добавить раздел
-            </button>
+            <div className="flex gap-2">
+              <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">
+                {editingId ? 'Сохранить' : 'Добавить раздел'}
+              </button>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={cancelEdit}
+                  className="border border-slate-300 px-4 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100"
+                >
+                  Отмена
+                </button>
+              )}
+            </div>
           </form>
           {message && <p className="text-sm text-slate-600 mt-2">{message}</p>}
         </div>
@@ -100,8 +150,26 @@ export default function AdminSectionsPage() {
           <div className="space-y-2">
             {sections.map((s) => (
               <div key={s.id} className="border border-slate-200 rounded-lg p-2 text-sm">
-                <div className="font-medium text-slate-900">{s.title}</div>
-                {s.description && <div className="text-xs text-slate-500">{s.description}</div>}
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="font-medium text-slate-900">{s.title}</div>
+                    {s.description && <div className="text-xs text-slate-500">{s.description}</div>}
+                  </div>
+                  <div className="flex gap-2 shrink-0 ml-2">
+                    <button
+                      onClick={() => startEdit(s)}
+                      className="text-blue-600 text-xs hover:underline"
+                    >
+                      Изменить
+                    </button>
+                    <button
+                      onClick={() => handleDelete(s)}
+                      className="text-red-600 text-xs hover:underline"
+                    >
+                      Удалить
+                    </button>
+                  </div>
+                </div>
               </div>
             ))}
             {sections.length === 0 && <p className="text-slate-500 text-sm">Разделов пока нет</p>}
