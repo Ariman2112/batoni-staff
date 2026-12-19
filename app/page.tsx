@@ -103,22 +103,23 @@ export default function Home() {
 
       <div className="max-w-2xl mx-auto p-4">
         {role === 'admin' && unreadAnnouncements.length > 0 && (
-          <div className="mb-4 space-y-3">
+          <div className="mb-4 space-y-2">
             {unreadAnnouncements.map((a) => (
-              <div key={a.id} className="bg-yellow-50 border border-yellow-300 rounded-2xl p-4 shadow-sm">
-                <div className="flex items-start gap-2">
-                  <span className="text-xl">📢</span>
-                  <div className="flex-1">
-                    <div className="font-semibold text-slate-900">{a.title}</div>
-                    <div className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{a.text}</div>
-                    <button
-                      onClick={() => markRead(a.id)}
-                      className="mt-3 bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-blue-700"
-                    >
-                      Принято
-                    </button>
-                  </div>
+              <div
+                key={a.id}
+                className="bg-yellow-50 border border-yellow-300 rounded-xl px-3 py-2 shadow-sm flex items-center gap-2"
+              >
+                <span className="text-base shrink-0">📢</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold text-slate-900 truncate">{a.title}</div>
+                  <div className="text-xs text-slate-700 line-clamp-2">{a.text}</div>
                 </div>
+                <button
+                  onClick={() => markRead(a.id)}
+                  className="shrink-0 bg-blue-600 text-white px-2.5 py-1 rounded-lg text-xs hover:bg-blue-700"
+                >
+                  Принято
+                </button>
               </div>
             ))}
           </div>
