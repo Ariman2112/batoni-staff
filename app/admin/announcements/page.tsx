@@ -10,6 +10,7 @@ export default function AdminAnnouncementsPage() {
   const [readsCount, setReadsCount] = useState<Record<number, number>>({})
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
+  const [editingId, setEditingId] = useState<number | null>(null)
   const [message, setMessage] = useState('')
   const router = useRouter()
 
@@ -29,38 +30,74 @@ export default function AdminAnnouncementsPage() {
             router.replace('/')
             return
           }
-          Promise.all([
-            supabase.from('announcements').select('*').order('created_at', { ascending: false }),
-            supabase.from('announcement_reads').select('announcement_id'),
-          ]).then(([a, r]) => {
-            setAnnouncements(a.data ?? [])
-            const counts: Record<number, number> = {}
-            ;(r.data ?? []).forEach((row: any) => {
-              counts[row.announcement_id] = (counts[row.announcement_id] ?? 0) + 1
-            })
-            setReadsCount(counts)
-            setLoading(false)
-          })
+          loadData()
+          setLoading(false)
         })
     })
   }, [router])
 
-  async function handleAdd(e: React.FormEvent) {
+  async function loadData() {
+    const [a, r] = await Promise.all([
+      supabase.from('announcements').select('*').order('created_at', { ascending: false }),
+      supabase.from('announcement_reads').select('announcement_id'),
+    ])
+    setAnnouncements(a.data ?? [])
+    const counts: Record<number, number> = {}
+    ;(r.data ?? []).forEach((row: any) => {
+      counts[row.announcement_id] = (counts[row.announcement_id] ?? 0) + 1
+    })
+    setReadsCount(counts)
+  }
+
+  function startEdit(a: any) {
+    setEditingId(a.id)
+    setTitle(a.title)
+    setText(a.text)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function cancelEdit() {
+    setEditingId(null)
+    setTitle('')
+    setText('')
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const { error } = await supabase
-      .from('announcements')
-      .insert({ title, text })
-    if (error) {
-      setMessage('Ошибка: ' + error.message)
-    } else {
-      setMessage('Объявление добавлено!')
-      setTitle('')
-      setText('')
-      const { data } = await supabase
+    if (editingId) {
+      const { error } = await supabase
         .from('announcements')
-        .select('*')
-        .order('created_at', { ascending: false })
-      setAnnouncements(data ?? [])
+        .update({ title, text })
+        .eq('id', editingId)
+      if (error) {
+        setMessage('Ошибка: ' + error.message)
+      } else {
+        setMessage('Объявление обновлено!')
+        cancelEdit()
+        loadData()
+      }
+    } else {
+      const { error } = await supabase
+        .from('announcements')
+        .insert({ title, text })
+      if (error) {
+        setMessage('Ошибка: ' + error.message)
+      } else {
+        setMessage('Объявление добавлено!')
+        cancelEdit()
+        loadData()
+      }
+    }
+  }
+
+  async function handleDelete(a: any) {
+    if (!confirm('Удалить объявление "' + a.title + '"?')) return
+    const { error } = await supabase.from('announcements').delete().eq('id', a.id)
+    if (error) {
+      setMessage('Ошибка удаления: ' + error.message)
+    } else {
+      setMessage('Объявление удалено')
+      loadData()
     }
   }
 
@@ -77,8 +114,10 @@ export default function AdminAnnouncementsPage() {
 
       <div className="max-w-2xl mx-auto p-4 space-y-4">
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <h2 className="text-lg font-semibold text-slate-900 mb-3">Новое объявление</h2>
-          <form onSubmit={handleAdd} className="space-y-3">
+          <h2 className="text-lg font-semibold text-slate-900 mb-3">
+            {editingId ? 'Редактировать объявление' : 'Новое объявление'}
+          </h2>
+          <form onSubmit={handleSubmit} className="space-y-3">
             <input
               type="text"
               placeholder="Заголовок"
@@ -94,9 +133,20 @@ export default function AdminAnnouncementsPage() {
               className="border border-slate-300 p-2 w-full rounded-lg h-32"
               required
             />
-            <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">
-              Добавить объявление
-            </button>
+            <div className="flex gap-2">
+              <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">
+                {editingId ? 'Сохранить' : 'Добавить объявление'}
+              </button>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={cancelEdit}
+                  className="border border-slate-300 px-4 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100"
+                >
+                  Отмена
+                </button>
+              )}
+            </div>
           </form>
           {message && <p className="text-sm text-slate-600 mt-2">{message}</p>}
         </div>
@@ -106,9 +156,27 @@ export default function AdminAnnouncementsPage() {
           <div className="space-y-2">
             {announcements.map((a) => (
               <div key={a.id} className="border border-slate-200 rounded-lg p-2 text-sm">
-                <div className="font-medium text-slate-900">{a.title}</div>
-                <div className="text-xs text-slate-500">
-                  Ознакомились: {readsCount[a.id] ?? 0}
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="font-medium text-slate-900">{a.title}</div>
+                    <div className="text-xs text-slate-500">
+                      Ознакомились: {readsCount[a.id] ?? 0}
+                    </div>
+                  </div>
+                  <div className="flex gap-2 shrink-0 ml-2">
+                    <button
+                      onClick={() => startEdit(a)}
+                      className="text-blue-600 text-xs hover:underline"
+                    >
+                      Изменить
+                    </button>
+                    <button
+                      onClick={() => handleDelete(a)}
+                      className="text-red-600 text-xs hover:underline"
+                    >
+                      Удалить
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
