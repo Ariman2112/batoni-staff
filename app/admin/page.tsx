@@ -35,6 +35,7 @@ export default function AdminPage() {
   const [docTitle, setDocTitle] = useState('')
   const [docDescription, setDocDescription] = useState('')
   const [docUploading, setDocUploading] = useState(false)
+  const [documents, setDocuments] = useState<any[]>([])
 
   const router = useRouter()
 
@@ -59,10 +60,12 @@ export default function AdminPage() {
             supabase.from('lessons').select('*').order('sort_order', { ascending: true }),
             supabase.from('announcements').select('*').order('created_at', { ascending: false }),
             supabase.from('announcement_reads').select('announcement_id'),
-          ]).then(([s, l, a, r]) => {
+            supabase.from('documents').select('*').order('created_at', { ascending: false }),
+          ]).then(([s, l, a, r, d]) => {
             setSections(s.data ?? [])
             setLessons(l.data ?? [])
             setAnnouncements(a.data ?? [])
+            setDocuments(d.data ?? [])
             if (s.data && s.data.length > 0) setSectionId(String(s.data[0].id))
             if (l.data && l.data.length > 0) setQuizLessonId(String(l.data[0].id))
 
@@ -225,6 +228,21 @@ export default function AdminPage() {
       setDocDescription('')
     }
     setDocUploading(false)
+  }
+
+  async function handleDeleteDocument(doc: any) {
+    if (!confirm('Удалить документ "' + doc.title + '"?')) return
+    const filePath = doc.file_url.split('/documents/')[1]
+    if (filePath) {
+      await supabase.storage.from('documents').remove([decodeURIComponent(filePath)])
+    }
+    const { error } = await supabase.from('documents').delete().eq('id', doc.id)
+    if (error) {
+      setMessage('Ошибка удаления: ' + error.message)
+    } else {
+      setMessage('Документ удалён')
+      setDocuments((prev) => prev.filter((d) => d.id !== doc.id))
+    }
   }
 
   function updateOption(index: number, field: 'text' | 'correct', value: string | boolean) {
@@ -433,6 +451,23 @@ export default function AdminPage() {
             <p className="text-xs text-slate-500">
               {docUploading ? 'Загрузка...' : 'Выберите файл — он сразу загрузится и появится в разделе «Документы»'}
             </p>
+
+            {documents.length > 0 && (
+              <div className="mt-4 space-y-2">
+                <h3 className="text-sm font-semibold text-slate-700">Загруженные:</h3>
+                {documents.map((d) => (
+                  <div key={d.id} className="flex items-center justify-between border border-slate-200 rounded-lg p-2 text-sm">
+                    <span className="font-medium text-slate-900 truncate">{d.title}</span>
+                    <button
+                      onClick={() => handleDeleteDocument(d)}
+                      className="text-red-600 text-xs hover:underline shrink-0 ml-2"
+                    >
+                      Удалить
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
