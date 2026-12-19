@@ -61,6 +61,13 @@ export default function AnnouncementsPage() {
         {announcements.map((a) => (
           <div key={a.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
             <h2 className="text-lg font-semibold text-slate-900">{a.title}</h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {new Date(a.created_at).toLocaleDateString('ru-RU', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
+            </p>
             <div className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{a.text}</div>
             <div className="mt-3">
               {isRead(a.id) ? (
