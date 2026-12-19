@@ -36,11 +36,11 @@ export default function AdminUsersPage() {
 
   async function loadData() {
     const [p, prog, l] = await Promise.all([
-      supabase.from('profiles').select('*').order('created_at', { ascending: true }),
+      supabase.rpc('get_all_profiles'),
       supabase.from('lesson_progress').select('user_id'),
       supabase.from('lessons').select('id'),
     ])
-    setUsers(p.data ?? [])
+    setUsers((p.data as any[]) ?? [])
     setTotalLessons(l.data?.length ?? 0)
     const counts: Record<string, number> = {}
     ;(prog.data ?? []).forEach((row: any) => {
