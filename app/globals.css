@@ -24,3 +24,16 @@ details > summary::before {
 details[open] > summary::before {
   content: "▾ ";
 }
+
+a, button {
+  transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+a:active, button:active {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
