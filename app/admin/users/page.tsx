@@ -9,6 +9,7 @@ export default function AdminUsersPage() {
   const [users, setUsers] = useState<any[]>([])
   const [totalLessons, setTotalLessons] = useState(0)
   const [progressByUser, setProgressByUser] = useState<Record<string, number>>({})
+  const [message, setMessage] = useState('')
   const router = useRouter()
 
   useEffect(() => {
@@ -27,23 +28,36 @@ export default function AdminUsersPage() {
             router.replace('/')
             return
           }
-          Promise.all([
-            supabase.from('profiles').select('*').order('created_at', { ascending: true }),
-            supabase.from('lesson_progress').select('user_id'),
-            supabase.from('lessons').select('id'),
-          ]).then(([p, prog, l]) => {
-            setUsers(p.data ?? [])
-            setTotalLessons(l.data?.length ?? 0)
-            const counts: Record<string, number> = {}
-            ;(prog.data ?? []).forEach((row: any) => {
-              counts[row.user_id] = (counts[row.user_id] ?? 0) + 1
-            })
-            setProgressByUser(counts)
-            setLoading(false)
-          })
+          loadData()
+          setLoading(false)
         })
     })
   }, [router])
+
+  async function loadData() {
+    const [p, prog, l] = await Promise.all([
+      supabase.from('profiles').select('*').order('created_at', { ascending: true }),
+      supabase.from('lesson_progress').select('user_id'),
+      supabase.from('lessons').select('id'),
+    ])
+    setUsers(p.data ?? [])
+    setTotalLessons(l.data?.length ?? 0)
+    const counts: Record<string, number> = {}
+    ;(prog.data ?? []).forEach((row: any) => {
+      counts[row.user_id] = (counts[row.user_id] ?? 0) + 1
+    })
+    setProgressByUser(counts)
+  }
+
+  async function changeRole(userId: string, role: string) {
+    const { error } = await supabase.from('profiles').update({ role }).eq('id', userId)
+    if (error) {
+      setMessage('Ошибка: ' + error.message)
+    } else {
+      setMessage('Роль обновлена')
+      loadData()
+    }
+  }
 
   if (loading) return <p className="p-6 text-center text-slate-500">Загрузка...</p>
 
@@ -66,15 +80,15 @@ export default function AdminUsersPage() {
                 </div>
                 <div className="text-xs text-slate-500">{u.email}</div>
               </div>
-              <span
-                className={`text-xs px-2 py-1 rounded-full ${
-                  u.role === 'admin'
-                    ? 'bg-purple-100 text-purple-700'
-                    : 'bg-slate-100 text-slate-600'
-                }`}
+              <select
+                value={u.role}
+                onChange={(e) => changeRole(u.id, e.target.value)}
+                className="border border-slate-300 rounded-lg text-xs p-1.5"
               >
-                {u.role}
-              </span>
+                <option value="reader">reader</option>
+                <option value="editor">editor</option>
+                <option value="admin">admin</option>
+              </select>
             </div>
             <div className="mt-3">
               <div className="flex items-center justify-between mb-1">
@@ -97,6 +111,7 @@ export default function AdminUsersPage() {
           </div>
         ))}
         {users.length === 0 && <p className="text-slate-500 text-center">Сотрудников пока нет</p>}
+        {message && <p className="text-sm text-slate-600">{message}</p>}
       </div>
     </main>
   )
