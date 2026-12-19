@@ -7,8 +7,11 @@ import { supabase } from '@/supabase'
 export default function Home() {
   const [loading, setLoading] = useState(true)
   const [role, setRole] = useState('')
+  const [userId, setUserId] = useState('')
   const [lessons, setLessons] = useState<any[]>([])
   const [progress, setProgress] = useState<any[]>([])
+  const [announcements, setAnnouncements] = useState<any[]>([])
+  const [reads, setReads] = useState<any[]>([])
   const [query, setQuery] = useState('')
   const router = useRouter()
 
@@ -18,14 +21,19 @@ export default function Home() {
         router.replace('/login')
         return
       }
+      setUserId(data.session.user.id)
       Promise.all([
         supabase.from('lessons').select('*').order('sort_order', { ascending: true }),
         supabase.from('lesson_progress').select('*').eq('user_id', data.session.user.id),
         supabase.from('profiles').select('role').eq('id', data.session.user.id).single(),
-      ]).then(([l, p, profile]) => {
+        supabase.from('announcements').select('*').order('created_at', { ascending: false }),
+        supabase.from('announcement_reads').select('*').eq('user_id', data.session.user.id),
+      ]).then(([l, p, profile, a, r]) => {
         setLessons(l.data ?? [])
         setProgress(p.data ?? [])
         setRole(profile.data?.role ?? '')
+        setAnnouncements(a.data ?? [])
+        setReads(r.data ?? [])
         setLoading(false)
       })
     })
@@ -34,6 +42,23 @@ export default function Home() {
   async function handleLogout() {
     await supabase.auth.signOut()
     router.replace('/login')
+  }
+
+  async function markRead(announcementId: number) {
+    const { error } = await supabase
+      .from('announcement_reads')
+      .insert({ announcement_id: announcementId, user_id: userId })
+    if (!error) {
+      const { data } = await supabase
+        .from('announcement_reads')
+        .select('*')
+        .eq('user_id', userId)
+      setReads(data ?? [])
+    }
+  }
+
+  function isRead(announcementId: number) {
+    return reads.some((r) => r.announcement_id === announcementId)
   }
 
   if (loading) return <p className="p-6 text-center text-slate-500">Загрузка...</p>
@@ -49,6 +74,7 @@ export default function Home() {
 
   const totalLessons = lessons.length
   const completedCount = progress.length
+  const unreadAnnouncements = announcements.filter((a) => !isRead(a.id))
 
   return (
     <main className="min-h-screen bg-slate-100 pb-10">
@@ -76,6 +102,28 @@ export default function Home() {
       </header>
 
       <div className="max-w-2xl mx-auto p-4">
+        {role === 'admin' && unreadAnnouncements.length > 0 && (
+          <div className="mb-4 space-y-3">
+            {unreadAnnouncements.map((a) => (
+              <div key={a.id} className="bg-yellow-50 border border-yellow-300 rounded-2xl p-4 shadow-sm">
+                <div className="flex items-start gap-2">
+                  <span className="text-xl">📢</span>
+                  <div className="flex-1">
+                    <div className="font-semibold text-slate-900">{a.title}</div>
+                    <div className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{a.text}</div>
+                    <button
+                      onClick={() => markRead(a.id)}
+                      className="mt-3 bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-blue-700"
+                    >
+                      Принято
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-slate-200">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-600">Твой прогресс</span>
