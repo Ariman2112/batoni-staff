@@ -6,9 +6,7 @@ import { supabase } from '@/supabase'
 
 export default function Home() {
   const [loading, setLoading] = useState(true)
-  const [email, setEmail] = useState('')
   const [role, setRole] = useState('')
-  const [sections, setSections] = useState<any[]>([])
   const [lessons, setLessons] = useState<any[]>([])
   const [progress, setProgress] = useState<any[]>([])
   const [query, setQuery] = useState('')
@@ -20,14 +18,11 @@ export default function Home() {
         router.replace('/login')
         return
       }
-      setEmail(data.session.user.email ?? '')
       Promise.all([
-        supabase.from('sections').select('*').order('sort_order', { ascending: true }),
         supabase.from('lessons').select('*').order('sort_order', { ascending: true }),
         supabase.from('lesson_progress').select('*').eq('user_id', data.session.user.id),
         supabase.from('profiles').select('role').eq('id', data.session.user.id).single(),
-      ]).then(([s, l, p, profile]) => {
-        setSections(s.data ?? [])
+      ]).then(([l, p, profile]) => {
         setLessons(l.data ?? [])
         setProgress(p.data ?? [])
         setRole(profile.data?.role ?? '')
@@ -126,45 +121,43 @@ export default function Home() {
         )}
 
         {!q && (
-          <div className="grid grid-cols-2 gap-3">
-            <a href="/learn" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
-              <div className="text-2xl mb-1">📚</div>
-              <div className="font-semibold text-slate-900">Обучение</div>
-              <div className="text-xs text-slate-500">Разделы и уроки</div>
-            </a>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <a href="/learn" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
+                <div className="text-2xl mb-1">📚</div>
+                <div className="font-semibold text-slate-900">Обучение</div>
+                <div className="text-xs text-slate-500">Разделы и уроки</div>
+              </a>
 
-            <a href="/quiz" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
-              <div className="text-2xl mb-1">❓</div>
-              <div className="font-semibold text-slate-900">Проверь себя</div>
-              <div className="text-xs text-slate-500">Викторина</div>
-            </a>
+              <a href="/quiz" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
+                <div className="text-2xl mb-1">❓</div>
+                <div className="font-semibold text-slate-900">Проверь себя</div>
+                <div className="text-xs text-slate-500">Викторина</div>
+              </a>
 
-            <a href="/documents" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
-              <div className="text-2xl mb-1">📄</div>
-              <div className="font-semibold text-slate-900">Документы</div>
-              <div className="text-xs text-slate-500">Памятки и регламенты</div>
-            </a>
+              <a href="/documents" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
+                <div className="text-2xl mb-1">📄</div>
+                <div className="font-semibold text-slate-900">Документы</div>
+                <div className="text-xs text-slate-500">Памятки и регламенты</div>
+              </a>
 
-            <a href="/profile" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
-              <div className="text-2xl mb-1">👤</div>
-              <div className="font-semibold text-slate-900">Профиль</div>
-              <div className="text-xs text-slate-500">Мои данные и заметки</div>
-            </a>
-
-            {role === 'admin' && (
-              <>
-                <a href="/announcements" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
-                  <div className="text-2xl mb-1">📢</div>
-                  <div className="font-semibold text-slate-900">Объявления</div>
-                  <div className="text-xs text-slate-500">Важное и задачи</div>
-                </a>
-
+              {role === 'admin' && (
                 <a href="/admin" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
                   <div className="text-2xl mb-1">⚙️</div>
                   <div className="font-semibold text-slate-900">Админка</div>
                   <div className="text-xs text-slate-500">Управление</div>
                 </a>
-              </>
+              )}
+            </div>
+
+            {role === 'admin' && (
+              <a href="/announcements" className="flex items-center gap-3 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition w-full">
+                <div className="text-2xl">📢</div>
+                <div>
+                  <div className="font-semibold text-slate-900">Объявления</div>
+                  <div className="text-xs text-slate-500">Важное и задачи</div>
+                </div>
+              </a>
             )}
           </div>
         )}
