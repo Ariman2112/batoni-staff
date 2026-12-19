@@ -201,7 +201,10 @@ export default function AdminPage() {
     }
     setDocUploading(true)
     setMessage('Загрузка документа...')
-    const fileName = `${Date.now()}-${file.name}`
+    const safeName = file.name
+      .replace(/[^a-zA-Z0-9._-]/g, '_')
+      .replace(/_+/g, '_')
+    const fileName = `${Date.now()}-${safeName}`
     const { error } = await supabase.storage.from('documents').upload(fileName, file)
     if (error) {
       setMessage('Ошибка загрузки документа: ' + error.message)
