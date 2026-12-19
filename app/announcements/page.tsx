@@ -6,6 +6,9 @@ import { supabase } from '@/supabase'
 
 export default function AnnouncementsPage() {
   const [loading, setLoading] = useState(true)
+  const [announcements, setAnnouncements] = useState<any[]>([])
+  const [reads, setReads] = useState<any[]>([])
+  const [userId, setUserId] = useState('')
   const router = useRouter()
 
   useEffect(() => {
@@ -14,9 +17,34 @@ export default function AnnouncementsPage() {
         router.replace('/login')
         return
       }
-      setLoading(false)
+      setUserId(data.session.user.id)
+      Promise.all([
+        supabase.from('announcements').select('*').order('created_at', { ascending: false }),
+        supabase.from('announcement_reads').select('*').eq('user_id', data.session.user.id),
+      ]).then(([a, r]) => {
+        setAnnouncements(a.data ?? [])
+        setReads(r.data ?? [])
+        setLoading(false)
+      })
     })
   }, [router])
+
+  async function markRead(announcementId: number) {
+    const { error } = await supabase
+      .from('announcement_reads')
+      .insert({ announcement_id: announcementId, user_id: userId })
+    if (!error) {
+      const { data } = await supabase
+        .from('announcement_reads')
+        .select('*')
+        .eq('user_id', userId)
+      setReads(data ?? [])
+    }
+  }
+
+  function isRead(announcementId: number) {
+    return reads.some((r) => r.announcement_id === announcementId)
+  }
 
   if (loading) return <p className="p-6 text-center text-slate-500">Загрузка...</p>
 
@@ -29,14 +57,28 @@ export default function AnnouncementsPage() {
         </div>
       </header>
 
-      <div className="max-w-2xl mx-auto p-4">
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 text-center">
-          <div className="text-4xl mb-3">📢</div>
-          <h2 className="text-lg font-semibold text-slate-900 mb-1">Важное и задачи</h2>
-          <p className="text-sm text-slate-500">
-            Здесь будут объявления. Пока раздел в разработке.
-          </p>
-        </div>
+      <div className="max-w-2xl mx-auto p-4 space-y-4">
+        {announcements.map((a) => (
+          <div key={a.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <h2 className="text-lg font-semibold text-slate-900">{a.title}</h2>
+            <div className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{a.text}</div>
+            <div className="mt-3">
+              {isRead(a.id) ? (
+                <span className="text-sm text-green-600 font-medium">✅ Вы ознакомлены</span>
+              ) : (
+                <button
+                  onClick={() => markRead(a.id)}
+                  className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-blue-700"
+                >
+                  Принято
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+        {announcements.length === 0 && (
+          <p className="text-slate-500 text-center">Объявлений пока нет</p>
+        )}
       </div>
     </main>
   )
