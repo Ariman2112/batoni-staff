@@ -32,6 +32,10 @@ export default function AdminPage() {
   const [annText, setAnnText] = useState('')
   const [readsCount, setReadsCount] = useState<Record<number, number>>({})
 
+  const [docTitle, setDocTitle] = useState('')
+  const [docDescription, setDocDescription] = useState('')
+  const [docUploading, setDocUploading] = useState(false)
+
   const router = useRouter()
 
   useEffect(() => {
@@ -188,6 +192,36 @@ export default function AdminPage() {
         .order('created_at', { ascending: false })
       setAnnouncements(data ?? [])
     }
+  }
+
+  async function handleUploadDocument(file: File) {
+    if (!docTitle.trim()) {
+      setMessage('Сначала впишите название документа')
+      return
+    }
+    setDocUploading(true)
+    setMessage('Загрузка документа...')
+    const fileName = `${Date.now()}-${file.name}`
+    const { error } = await supabase.storage.from('documents').upload(fileName, file)
+    if (error) {
+      setMessage('Ошибка загрузки документа: ' + error.message)
+      setDocUploading(false)
+      return
+    }
+    const { data } = supabase.storage.from('documents').getPublicUrl(fileName)
+    const { error: dbError } = await supabase.from('documents').insert({
+      title: docTitle,
+      description: docDescription || null,
+      file_url: data.publicUrl,
+    })
+    if (dbError) {
+      setMessage('Ошибка сохранения: ' + dbError.message)
+    } else {
+      setMessage('Документ загружен!')
+      setDocTitle('')
+      setDocDescription('')
+    }
+    setDocUploading(false)
   }
 
   function updateOption(index: number, field: 'text' | 'correct', value: string | boolean) {
@@ -366,6 +400,37 @@ export default function AdminPage() {
               ))}
             </div>
           )}
+        </div>
+
+        <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <h2 className="text-lg font-semibold text-slate-900 mb-3">Новый документ</h2>
+          <div className="space-y-3">
+            <input
+              type="text"
+              placeholder="Название документа"
+              value={docTitle}
+              onChange={(e) => setDocTitle(e.target.value)}
+              className="border border-slate-300 p-2 w-full rounded-lg"
+            />
+            <textarea
+              placeholder="Описание (необязательно)"
+              value={docDescription}
+              onChange={(e) => setDocDescription(e.target.value)}
+              className="border border-slate-300 p-2 w-full rounded-lg"
+            />
+            <input
+              type="file"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) handleUploadDocument(file)
+              }}
+              className="w-full"
+              disabled={docUploading}
+            />
+            <p className="text-xs text-slate-500">
+              {docUploading ? 'Загрузка...' : 'Выберите файл — он сразу загрузится и появится в разделе «Документы»'}
+            </p>
+          </div>
         </div>
 
         {message && <p className="text-sm text-slate-600">{message}</p>}
