@@ -7,15 +7,11 @@ import { supabase } from '@/supabase'
 export default function Home() {
   const [loading, setLoading] = useState(true)
   const [email, setEmail] = useState('')
-  const [userId, setUserId] = useState('')
+  const [role, setRole] = useState('')
   const [sections, setSections] = useState<any[]>([])
   const [lessons, setLessons] = useState<any[]>([])
   const [progress, setProgress] = useState<any[]>([])
-  const [questions, setQuestions] = useState<any[]>([])
-  const [options, setOptions] = useState<any[]>([])
   const [query, setQuery] = useState('')
-  const [answers, setAnswers] = useState<Record<number, number>>({})
-  const [results, setResults] = useState<Record<number, boolean>>({})
   const router = useRouter()
 
   useEffect(() => {
@@ -25,19 +21,16 @@ export default function Home() {
         return
       }
       setEmail(data.session.user.email ?? '')
-      setUserId(data.session.user.id)
       Promise.all([
         supabase.from('sections').select('*').order('sort_order', { ascending: true }),
         supabase.from('lessons').select('*').order('sort_order', { ascending: true }),
         supabase.from('lesson_progress').select('*').eq('user_id', data.session.user.id),
-        supabase.from('quiz_questions').select('*'),
-        supabase.from('quiz_options').select('*'),
-      ]).then(([s, l, p, q, o]) => {
+        supabase.from('profiles').select('role').eq('id', data.session.user.id).single(),
+      ]).then(([s, l, p, profile]) => {
         setSections(s.data ?? [])
         setLessons(l.data ?? [])
         setProgress(p.data ?? [])
-        setQuestions(q.data ?? [])
-        setOptions(o.data ?? [])
+        setRole(profile.data?.role ?? '')
         setLoading(false)
       })
     })
@@ -46,30 +39,6 @@ export default function Home() {
   async function handleLogout() {
     await supabase.auth.signOut()
     router.replace('/login')
-  }
-
-  async function markCompleted(lessonId: number) {
-    const { error } = await supabase
-      .from('lesson_progress')
-      .insert({ user_id: userId, lesson_id: lessonId, completed: true })
-    if (!error) {
-      const { data } = await supabase
-        .from('lesson_progress')
-        .select('*')
-        .eq('user_id', userId)
-      setProgress(data ?? [])
-    }
-  }
-
-  function isCompleted(lessonId: number) {
-    return progress.some((p) => p.lesson_id === lessonId)
-  }
-
-  function checkAnswer(questionId: number) {
-    const chosenId = answers[questionId]
-    if (!chosenId) return
-    const chosen = options.find((o) => o.id === chosenId)
-    setResults((prev) => ({ ...prev, [questionId]: !!chosen?.is_correct }))
   }
 
   if (loading) return <p className="p-6 text-center text-slate-500">Загрузка...</p>
@@ -94,12 +63,20 @@ export default function Home() {
             <h1 className="text-xl font-bold tracking-tight">Batoni Staff</h1>
             <p className="text-xs text-slate-400">База знаний для сотрудников</p>
           </div>
-          <button
-            onClick={handleLogout}
-            className="border border-slate-600 px-3 py-1.5 rounded-lg text-sm text-slate-200 hover:bg-slate-800"
-          >
-            Выйти
-          </button>
+          <div className="flex items-center gap-2">
+            <a
+              href="/profile"
+              className="border border-slate-600 px-3 py-1.5 rounded-lg text-sm text-slate-200 hover:bg-slate-800"
+            >
+              Профиль
+            </a>
+            <button
+              onClick={handleLogout}
+              className="border border-slate-600 px-3 py-1.5 rounded-lg text-sm text-slate-200 hover:bg-slate-800"
+            >
+              Выйти
+            </button>
+          </div>
         </div>
       </header>
 
@@ -149,94 +126,45 @@ export default function Home() {
         )}
 
         {!q && (
-          <div className="space-y-4">
-            {sections.map((s) => (
-              <div key={s.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-                <h2 className="text-lg font-semibold text-slate-900">{s.title}</h2>
-                {s.description && <p className="text-sm text-slate-500 mb-3">{s.description}</p>}
+          <div className="grid grid-cols-2 gap-3">
+            <a href="/learn" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
+              <div className="text-2xl mb-1">📚</div>
+              <div className="font-semibold text-slate-900">Обучение</div>
+              <div className="text-xs text-slate-500">Разделы и уроки</div>
+            </a>
 
-                <div className="mt-3 space-y-2">
-                  {lessons
-                    .filter((l) => l.section_id === s.id)
-                    .map((l) => {
-                      const lessonQuestions = questions.filter((qq) => qq.lesson_id === l.id)
-                      return (
-                        <details key={l.id} className="rounded-xl border border-slate-200 p-3">
-                          <summary className="cursor-pointer font-medium text-slate-900">
-                            {isCompleted(l.id) ? '✅ ' : ''}
-                            {l.title}
-                          </summary>
-                          <div className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
-                            {l.content}
-                          </div>
-                          {l.image_url && (
-                            <img src={l.image_url} alt="" className="mt-3 max-w-full rounded-lg" />
-                          )}
-                          {!isCompleted(l.id) && (
-                            <button
-                              onClick={() => markCompleted(l.id)}
-                              className="mt-3 bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-green-700"
-                            >
-                              Отметить как изучено
-                            </button>
-                          )}
+            <a href="/quiz" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
+              <div className="text-2xl mb-1">❓</div>
+              <div className="font-semibold text-slate-900">Проверь себя</div>
+              <div className="text-xs text-slate-500">Викторина</div>
+            </a>
 
-                          {lessonQuestions.length > 0 && (
-                            <div className="mt-4 border-t border-slate-100 pt-3">
-                              <h3 className="font-semibold text-slate-900 mb-2">Проверь себя</h3>
-                              {lessonQuestions.map((qq) => {
-                                const qOptions = options.filter((o) => o.question_id === qq.id)
-                                const result = results[qq.id]
-                                return (
-                                  <div key={qq.id} className="mb-4">
-                                    <p className="text-sm font-medium text-slate-800 mb-2">{qq.question}</p>
-                                    <div className="space-y-1.5">
-                                      {qOptions.map((o) => (
-                                        <label
-                                          key={o.id}
-                                          className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"
-                                        >
-                                          <input
-                                            type="radio"
-                                            name={`question-${qq.id}`}
-                                            checked={answers[qq.id] === o.id}
-                                            onChange={() =>
-                                              setAnswers((prev) => ({ ...prev, [qq.id]: o.id }))
-                                            }
-                                            className="accent-blue-600"
-                                          />
-                                          {o.option_text}
-                                        </label>
-                                      ))}
-                                    </div>
-                                    <button
-                                      onClick={() => checkAnswer(qq.id)}
-                                      className="mt-2 bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-blue-700"
-                                    >
-                                      Проверить
-                                    </button>
-                                    {result !== undefined && (
-                                      <p
-                                        className={`mt-2 text-sm font-medium ${
-                                          result ? 'text-green-600' : 'text-red-600'
-                                        }`}
-                                      >
-                                        {result ? '✅ Правильно!' : '❌ Неправильно'}
-                                      </p>
-                                    )}
-                                  </div>
-                                )
-                              })}
-                            </div>
-                          )}
-                        </details>
-                      )
-                    })}
-                </div>
-              </div>
-            ))}
-            {sections.length === 0 && (
-              <p className="text-slate-500 text-center">Разделов пока нет</p>
+            <a href="/documents" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
+              <div className="text-2xl mb-1">📄</div>
+              <div className="font-semibold text-slate-900">Документы</div>
+              <div className="text-xs text-slate-500">Памятки и регламенты</div>
+            </a>
+
+            <a href="/profile" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
+              <div className="text-2xl mb-1">👤</div>
+              <div className="font-semibold text-slate-900">Профиль</div>
+              <div className="text-xs text-slate-500">Мои данные и заметки</div>
+            </a>
+
+            {role === 'admin' && (
+              <>
+                <a href="/announcements" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
+                  <div className="text-2xl mb-1">📢</div>
+                  <div className="font-semibold text-slate-900">Объявления</div>
+                  <div className="text-xs text-slate-500">Важное и задачи</div>
+                </a>
+
+                <a href="/admin" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
+                  <div className="text-2xl mb-1">⚙️</div>
+                  <div className="font-semibold text-slate-900">Админка</div>
+                  <div className="text-xs text-slate-500">Управление</div>
+                </a>
+              </>
             )}
           </div>
         )}
