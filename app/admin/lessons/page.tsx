@@ -13,6 +13,7 @@ export default function AdminLessonsPage() {
   const [content, setContent] = useState('')
   const [imageUrl, setImageUrl] = useState('')
   const [uploading, setUploading] = useState(false)
+  const [editingId, setEditingId] = useState<number | null>(null)
   const [message, setMessage] = useState('')
   const router = useRouter()
 
@@ -32,23 +33,42 @@ export default function AdminLessonsPage() {
             router.replace('/')
             return
           }
-          Promise.all([
-            supabase.from('sections').select('*').order('sort_order', { ascending: true }),
-            supabase.from('lessons').select('*').order('sort_order', { ascending: true }),
-          ]).then(([s, l]) => {
-            setSections(s.data ?? [])
-            setLessons(l.data ?? [])
-            if (s.data && s.data.length > 0) setSectionId(String(s.data[0].id))
-            setLoading(false)
-          })
+          loadData()
+          setLoading(false)
         })
     })
   }, [router])
 
+  async function loadData() {
+    const [s, l] = await Promise.all([
+      supabase.from('sections').select('*').order('sort_order', { ascending: true }),
+      supabase.from('lessons').select('*').order('sort_order', { ascending: true }),
+    ])
+    setSections(s.data ?? [])
+    setLessons(l.data ?? [])
+    if (!sectionId && s.data && s.data.length > 0) setSectionId(String(s.data[0].id))
+  }
+
+  function startEdit(l: any) {
+    setEditingId(l.id)
+    setSectionId(String(l.section_id))
+    setTitle(l.title)
+    setContent(l.content ?? '')
+    setImageUrl(l.image_url ?? '')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function cancelEdit() {
+    setEditingId(null)
+    setTitle('')
+    setContent('')
+    setImageUrl('')
+  }
+
   async function handleUploadImage(file: File) {
     setUploading(true)
     setMessage('Загрузка фото...')
-    const fileName = `${Date.now()}-${file.name}`
+    const fileName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
     const { error } = await supabase.storage.from('lesson-images').upload(fileName, file)
     if (error) {
       setMessage('Ошибка загрузки фото: ' + error.message)
@@ -61,30 +81,56 @@ export default function AdminLessonsPage() {
     setUploading(false)
   }
 
-  async function handleAdd(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (uploading) {
       setMessage('Подождите, фото ещё загружается...')
       return
     }
-    const { error } = await supabase.from('lessons').insert({
-      section_id: Number(sectionId),
-      title,
-      content,
-      image_url: imageUrl || null,
-    })
-    if (error) {
-      setMessage('Ошибка: ' + error.message)
-    } else {
-      setMessage('Урок добавлен!')
-      setTitle('')
-      setContent('')
-      setImageUrl('')
-      const { data } = await supabase
+    if (editingId) {
+      const { error } = await supabase
         .from('lessons')
-        .select('*')
-        .order('sort_order', { ascending: true })
-      setLessons(data ?? [])
+        .update({
+          section_id: Number(sectionId),
+          title,
+          content,
+          image_url: imageUrl || null,
+        })
+        .eq('id', editingId)
+      if (error) {
+        setMessage('Ошибка: ' + error.message)
+      } else {
+        setMessage('Урок обновлён!')
+        cancelEdit()
+        loadData()
+      }
+    } else {
+      const { error } = await supabase.from('lessons').insert({
+        section_id: Number(sectionId),
+        title,
+        content,
+        image_url: imageUrl || null,
+      })
+      if (error) {
+        setMessage('Ошибка: ' + error.message)
+      } else {
+        setMessage('Урок добавлен!')
+        setTitle('')
+        setContent('')
+        setImageUrl('')
+        loadData()
+      }
+    }
+  }
+
+  async function handleDelete(l: any) {
+    if (!confirm('Удалить урок "' + l.title + '"?')) return
+    const { error } = await supabase.from('lessons').delete().eq('id', l.id)
+    if (error) {
+      setMessage('Ошибка удаления: ' + error.message)
+    } else {
+      setMessage('Урок удалён')
+      loadData()
     }
   }
 
@@ -101,8 +147,10 @@ export default function AdminLessonsPage() {
 
       <div className="max-w-2xl mx-auto p-4 space-y-4">
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <h2 className="text-lg font-semibold text-slate-900 mb-3">Новый урок</h2>
-          <form onSubmit={handleAdd} className="space-y-3">
+          <h2 className="text-lg font-semibold text-slate-900 mb-3">
+            {editingId ? 'Редактировать урок' : 'Новый урок'}
+          </h2>
+          <form onSubmit={handleSubmit} className="space-y-3">
             <select
               value={sectionId}
               onChange={(e) => setSectionId(e.target.value)}
@@ -140,13 +188,24 @@ export default function AdminLessonsPage() {
               className="w-full"
             />
             {imageUrl && <img src={imageUrl} alt="" className="w-40 rounded-lg" />}
-            <button
-              type="submit"
-              disabled={uploading}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
-            >
-              {uploading ? 'Загрузка фото...' : 'Добавить урок'}
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                disabled={uploading}
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
+              >
+                {uploading ? 'Загрузка фото...' : editingId ? 'Сохранить' : 'Добавить урок'}
+              </button>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={cancelEdit}
+                  className="border border-slate-300 px-4 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100"
+                >
+                  Отмена
+                </button>
+              )}
+            </div>
           </form>
           {message && <p className="text-sm text-slate-600 mt-2">{message}</p>}
         </div>
@@ -156,7 +215,23 @@ export default function AdminLessonsPage() {
           <div className="space-y-2">
             {lessons.map((l) => (
               <div key={l.id} className="border border-slate-200 rounded-lg p-2 text-sm">
-                <div className="font-medium text-slate-900">{l.title}</div>
+                <div className="flex items-center justify-between">
+                  <div className="font-medium text-slate-900">{l.title}</div>
+                  <div className="flex gap-2 shrink-0 ml-2">
+                    <button
+                      onClick={() => startEdit(l)}
+                      className="text-blue-600 text-xs hover:underline"
+                    >
+                      Изменить
+                    </button>
+                    <button
+                      onClick={() => handleDelete(l)}
+                      className="text-red-600 text-xs hover:underline"
+                    >
+                      Удалить
+                    </button>
+                  </div>
+                </div>
               </div>
             ))}
             {lessons.length === 0 && <p className="text-slate-500 text-sm">Уроков пока нет</p>}
