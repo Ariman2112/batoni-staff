@@ -7,6 +7,7 @@ import { supabase } from '@/supabase'
 export default function Home() {
   const [loading, setLoading] = useState(true)
   const [role, setRole] = useState('')
+  const [email, setEmail] = useState('')
   const [userId, setUserId] = useState('')
   const [lessons, setLessons] = useState<any[]>([])
   const [sections, setSections] = useState<any[]>([])
@@ -24,6 +25,7 @@ export default function Home() {
         return
       }
       setUserId(data.session.user.id)
+      setEmail(data.session.user.email ?? '')
       Promise.all([
         supabase.from('lessons').select('*').order('sort_order', { ascending: true }),
         supabase.from('sections').select('*').order('sort_order', { ascending: true }),
