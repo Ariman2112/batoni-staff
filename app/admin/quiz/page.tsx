@@ -56,6 +56,7 @@ export default function AdminQuizPage() {
   }
 
   function startEdit(q: any) {
+    setMessage('')
     setEditingId(q.id)
     setLessonId(String(q.lesson_id))
     setQuestionText(q.question)
@@ -71,6 +72,7 @@ export default function AdminQuizPage() {
   }
 
   function cancelEdit() {
+    setMessage('')
     setEditingId(null)
     setQuestionText('')
     setOpts([
@@ -188,7 +190,7 @@ export default function AdminQuizPage() {
               type="text"
               placeholder="Текст вопроса"
               value={questionText}
-              onChange={(e) => setQuestionText(e.target.value)}
+              onChange={(e) => { setQuestionText(e.target.value); setMessage('') }}
               className="border border-slate-300 p-2 w-full rounded-lg"
               required
             />
