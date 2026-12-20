@@ -50,6 +50,7 @@ export default function AdminAnnouncementsPage() {
   }
 
   function startEdit(a: any) {
+    setMessage('')
     setEditingId(a.id)
     setTitle(a.title)
     setText(a.text)
@@ -57,6 +58,7 @@ export default function AdminAnnouncementsPage() {
   }
 
   function cancelEdit() {
+    setMessage('')
     setEditingId(null)
     setTitle('')
     setText('')
@@ -122,14 +124,14 @@ export default function AdminAnnouncementsPage() {
               type="text"
               placeholder="Заголовок"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => { setTitle(e.target.value); setMessage('') }}
               className="border border-slate-300 p-2 w-full rounded-lg"
               required
             />
             <textarea
               placeholder="Текст объявления"
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => { setText(e.target.value); setMessage('') }}
               className="border border-slate-300 p-2 w-full rounded-lg h-32"
               required
             />
