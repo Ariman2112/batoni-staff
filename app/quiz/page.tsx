@@ -10,7 +10,8 @@ export default function QuizPage() {
   const [options, setOptions] = useState<any[]>([])
   const [lessons, setLessons] = useState<any[]>([])
   const [answers, setAnswers] = useState<Record<number, number>>({})
-  const [results, setResults] = useState<Record<number, boolean>>({})
+  const [showResult, setShowResult] = useState(false)
+  const [result, setResult] = useState<{ correct: number; wrong: number } | null>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -32,12 +33,29 @@ export default function QuizPage() {
     })
   }, [router])
 
-  function checkAnswer(questionId: number) {
-    const chosenId = answers[questionId]
-    if (!chosenId) return
-    const chosen = options.find((o) => o.id === chosenId)
-    setResults((prev) => ({ ...prev, [questionId]: !!chosen?.is_correct }))
+  function handleAnswer(questionId: number, optionId: number) {
+    setAnswers((prev) => ({ ...prev, [questionId]: optionId }))
   }
+
+  function handleShowResult() {
+    let correct = 0
+    let wrong = 0
+    questions.forEach((q) => {
+      const chosen = options.find((o) => o.id === answers[q.id])
+      if (chosen?.is_correct) correct++
+      else wrong++
+    })
+    setResult({ correct, wrong })
+    setShowResult(true)
+  }
+
+  function handleReset() {
+    setAnswers({})
+    setResult(null)
+    setShowResult(false)
+  }
+
+  const allAnswered = questions.length > 0 && questions.every((q) => answers[q.id] !== undefined)
 
   if (loading) return <p className="p-6 text-center text-slate-500">Загрузка...</p>
 
@@ -51,54 +69,65 @@ export default function QuizPage() {
       </header>
 
       <div className="max-w-2xl mx-auto p-4 space-y-4">
-        {questions.map((qq) => {
-          const qOptions = options.filter((o) => o.question_id === qq.id)
-          const result = results[qq.id]
-          const lesson = lessons.find((l) => l.id === qq.lesson_id)
+        {!showResult && (
+          <>
+            {questions.map((qq) => {
+              const qOptions = options.filter((o) => o.question_id === qq.id)
+              const lesson = lessons.find((l) => l.id === qq.lesson_id)
+              return (
+                <div key={qq.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                  {lesson && <p className="text-xs text-slate-400 mb-1">{lesson.title}</p>}
+                  <p className="text-sm font-medium text-slate-900 mb-2">{qq.question}</p>
+                  <div className="space-y-1.5">
+                    {qOptions.map((o) => (
+                      <label
+                        key={o.id}
+                        className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"
+                      >
+                        <input
+                          type="radio"
+                          name={`question-${qq.id}`}
+                          checked={answers[qq.id] === o.id}
+                          onChange={() => handleAnswer(qq.id, o.id)}
+                          className="accent-blue-600"
+                        />
+                        {o.option_text}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
 
-          return (
-            <div key={qq.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-              {lesson && <p className="text-xs text-slate-400 mb-1">{lesson.title}</p>}
-              <p className="text-sm font-medium text-slate-900 mb-2">{qq.question}</p>
-              <div className="space-y-1.5">
-                {qOptions.map((o) => (
-                  <label
-                    key={o.id}
-                    className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"
-                  >
-                    <input
-                      type="radio"
-                      name={`question-${qq.id}`}
-                      checked={answers[qq.id] === o.id}
-                      onChange={() =>
-                        setAnswers((prev) => ({ ...prev, [qq.id]: o.id }))
-                      }
-                      className="accent-blue-600"
-                    />
-                    {o.option_text}
-                  </label>
-                ))}
-              </div>
+            {questions.length > 0 && (
               <button
-                onClick={() => checkAnswer(qq.id)}
-                className="mt-2 bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-blue-700"
+                onClick={handleShowResult}
+                disabled={!allAnswered}
+                className="w-full bg-blue-600 text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-700 disabled:opacity-50 active:scale-95 transition"
               >
-                Проверить
+                {allAnswered ? 'Показать результат' : 'Ответьте на все вопросы'}
               </button>
-              {result !== undefined && (
-                <p
-                  className={`mt-2 text-sm font-medium ${
-                    result ? 'text-green-600' : 'text-red-600'
-                  }`}
-                >
-                  {result ? '✅ Правильно!' : '❌ Неправильно'}
-                </p>
-              )}
-            </div>
-          )
-        })}
-        {questions.length === 0 && (
-          <p className="text-slate-500 text-center">Вопросов пока нет</p>
+            )}
+
+            {questions.length === 0 && (
+              <p className="text-slate-500 text-center">Вопросов пока нет</p>
+            )}
+          </>
+        )}
+
+        {showResult && result && (
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 text-center">
+            <div className="text-4xl mb-3">📊</div>
+            <h2 className="text-lg font-semibold text-slate-900 mb-2">Результат</h2>
+            <p className="text-green-600 font-medium">Верно: {result.correct}</p>
+            <p className="text-red-600 font-medium">Неверно: {result.wrong}</p>
+            <button
+              onClick={handleReset}
+              className="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 active:scale-95 transition"
+            >
+              Пройти заново
+            </button>
+          </div>
         )}
       </div>
     </main>
