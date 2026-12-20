@@ -12,6 +12,7 @@ export default function AdminLessonsPage() {
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [imageUrl, setImageUrl] = useState('')
+  const [imageCaption, setImageCaption] = useState('')
   const [uploading, setUploading] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [message, setMessage] = useState('')
@@ -56,6 +57,7 @@ export default function AdminLessonsPage() {
     setTitle(l.title)
     setContent(l.content ?? '')
     setImageUrl(l.image_url ?? '')
+    setImageCaption(l.image_caption ?? '')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -65,6 +67,7 @@ export default function AdminLessonsPage() {
     setTitle('')
     setContent('')
     setImageUrl('')
+    setImageCaption('')
   }
 
   async function handleUploadImage(file: File) {
@@ -97,6 +100,7 @@ export default function AdminLessonsPage() {
           title,
           content,
           image_url: imageUrl || null,
+          image_caption: imageCaption || null,
         })
         .eq('id', editingId)
       if (error) {
@@ -112,6 +116,7 @@ export default function AdminLessonsPage() {
         title,
         content,
         image_url: imageUrl || null,
+        image_caption: imageCaption || null,
       })
       if (error) {
         setMessage('Ошибка: ' + error.message)
@@ -120,6 +125,7 @@ export default function AdminLessonsPage() {
         setTitle('')
         setContent('')
         setImageUrl('')
+        setImageCaption('')
         loadData()
       }
     }
@@ -190,6 +196,13 @@ export default function AdminLessonsPage() {
               className="w-full"
             />
             {imageUrl && <img src={imageUrl} alt="" className="w-40 rounded-lg" />}
+            <input
+              type="text"
+              placeholder="Подпись к фото (что на нём)"
+              value={imageCaption}
+              onChange={(e) => setImageCaption(e.target.value)}
+              className="border border-slate-300 p-2 w-full rounded-lg"
+            />
             <div className="flex gap-2">
               <button
                 type="submit"
