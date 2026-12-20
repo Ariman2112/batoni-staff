@@ -79,7 +79,9 @@ export default function LearnPage() {
                       {l.content}
                     </div>
                     {l.image_url && (
-                      <img src={l.image_url} alt="" className="mt-3 max-w-full rounded-lg" />
+                      <a href={l.image_url} target="_blank" rel="noopener noreferrer">
+                        <img src={l.image_url} alt="" className="mt-3 max-w-full rounded-lg cursor-zoom-in" />
+                      </a>
                     )}
                     {!isCompleted(l.id) && (
                       <button
