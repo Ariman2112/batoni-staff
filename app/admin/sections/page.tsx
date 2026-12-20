@@ -88,7 +88,7 @@ export default function AdminSectionsPage() {
   }
 
   async function handleDelete(s: any) {
-    if (!confirm('Удалить раздел "' + s.title + '"? Все уроки в нём тоже удалятся.')) return
+    if (!confirm('Удалить раздел "' + s.title + '"? Все темы в нём тоже удалятся.')) return
     const { error } = await supabase.from('sections').delete().eq('id', s.id)
     if (error) {
       setMessage('Ошибка удаления: ' + error.message)

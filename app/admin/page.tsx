@@ -50,13 +50,13 @@ export default function AdminPage() {
 
           <a href="/admin/lessons" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
             <div className="text-2xl mb-1">📝</div>
-            <div className="font-semibold text-slate-900">Уроки</div>
+            <div className="font-semibold text-slate-900">Темы</div>
             <div className="text-xs text-slate-500">Добавить урок</div>
           </a>
 
           <a href="/admin/quiz" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
             <div className="text-2xl mb-1">❓</div>
-            <div className="font-semibold text-slate-900">Викторина</div>
+            <div className="font-semibold text-slate-900">Тест</div>
             <div className="text-xs text-slate-500">Вопросы</div>
           </a>
 

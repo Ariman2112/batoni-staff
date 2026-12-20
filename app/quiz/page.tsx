@@ -46,7 +46,7 @@ export default function QuizPage() {
       <header className="bg-slate-900 text-white px-4 py-4 shadow-md">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <a href="/" className="text-sm text-slate-300">← На главную</a>
-          <h1 className="text-lg font-bold">Проверь себя</h1>
+          <h1 className="text-lg font-bold">Тест</h1>
         </div>
       </header>
 

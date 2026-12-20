@@ -143,7 +143,7 @@ export default function AdminLessonsPage() {
       <header className="bg-slate-900 text-white px-4 py-4 shadow-md">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <a href="/admin" className="text-sm text-slate-300">← В админку</a>
-          <h1 className="text-lg font-bold">Уроки</h1>
+          <h1 className="text-lg font-bold">Темы</h1>
         </div>
       </header>
 
@@ -213,7 +213,7 @@ export default function AdminLessonsPage() {
         </div>
 
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <h2 className="text-lg font-semibold text-slate-900 mb-3">Существующие уроки</h2>
+          <h2 className="text-lg font-semibold text-slate-900 mb-3">Существующие темы</h2>
           <div className="space-y-2">
             {lessons.map((l) => (
               <div key={l.id} className="border border-slate-200 rounded-lg p-2 text-sm">

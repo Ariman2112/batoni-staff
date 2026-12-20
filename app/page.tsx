@@ -175,13 +175,13 @@ export default function Home() {
               <a href="/learn" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
                 <div className="text-2xl mb-1">📚</div>
                 <div className="font-semibold text-slate-900">Обучение</div>
-                <div className="text-xs text-slate-500">Разделы и уроки</div>
+                <div className="text-xs text-slate-500">Разделы и темы</div>
               </a>
 
               <a href="/quiz" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
                 <div className="text-2xl mb-1">❓</div>
-                <div className="font-semibold text-slate-900">Проверь себя</div>
-                <div className="text-xs text-slate-500">Викторина</div>
+                <div className="font-semibold text-slate-900">Тест</div>
+                <div className="text-xs text-slate-500">Тест</div>
               </a>
 
               <a href="/documents" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">

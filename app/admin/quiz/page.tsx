@@ -164,7 +164,7 @@ export default function AdminQuizPage() {
       <header className="bg-slate-900 text-white px-4 py-4 shadow-md">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <a href="/admin" className="text-sm text-slate-300">← В админку</a>
-          <h1 className="text-lg font-bold">Викторина</h1>
+          <h1 className="text-lg font-bold">Тест</h1>
         </div>
       </header>
 
