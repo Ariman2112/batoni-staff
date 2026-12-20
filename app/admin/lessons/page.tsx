@@ -50,6 +50,7 @@ export default function AdminLessonsPage() {
   }
 
   function startEdit(l: any) {
+    setMessage('')
     setEditingId(l.id)
     setSectionId(String(l.section_id))
     setTitle(l.title)
@@ -59,6 +60,7 @@ export default function AdminLessonsPage() {
   }
 
   function cancelEdit() {
+    setMessage('')
     setEditingId(null)
     setTitle('')
     setContent('')

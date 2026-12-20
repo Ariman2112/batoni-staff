@@ -44,6 +44,7 @@ export default function AdminSectionsPage() {
   }
 
   function startEdit(s: any) {
+    setMessage('')
     setEditingId(s.id)
     setTitle(s.title)
     setDescription(s.description ?? '')
@@ -51,6 +52,7 @@ export default function AdminSectionsPage() {
   }
 
   function cancelEdit() {
+    setMessage('')
     setEditingId(null)
     setTitle('')
     setDescription('')

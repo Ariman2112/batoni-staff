@@ -45,6 +45,7 @@ export default function AdminDocumentsPage() {
   }
 
   function startEdit(d: any) {
+    setMessage('')
     setEditingId(d.id)
     setTitle(d.title)
     setDescription(d.description ?? '')
@@ -52,6 +53,7 @@ export default function AdminDocumentsPage() {
   }
 
   function cancelEdit() {
+    setMessage('')
     setEditingId(null)
     setTitle('')
     setDescription('')
