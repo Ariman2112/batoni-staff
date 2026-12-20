@@ -10,6 +10,8 @@ export default function LearnPage() {
   const [lessons, setLessons] = useState<any[]>([])
   const [progress, setProgress] = useState<any[]>([])
   const [userId, setUserId] = useState('')
+  const [modalImage, setModalImage] = useState<string | null>(null)
+  const [modalCaption, setModalCaption] = useState<string>('')
   const router = useRouter()
 
   useEffect(() => {
@@ -79,14 +81,20 @@ export default function LearnPage() {
                       {l.content}
                     </div>
                     {l.image_url && (
-                      <a href={l.image_url} target="_blank" rel="noopener noreferrer">
-                        <img src={l.image_url} alt="" className="mt-3 max-w-full rounded-lg cursor-zoom-in" />
-                      </a>
+                      <button
+                        onClick={() => {
+                          setModalImage(l.image_url)
+                          setModalCaption(l.image_caption ?? '')
+                        }}
+                        className="mt-3 block"
+                      >
+                        <img src={l.image_url} alt="" className="max-w-full rounded-lg cursor-zoom-in" />
+                      </button>
                     )}
                     {!isCompleted(l.id) && (
                       <button
                         onClick={() => markCompleted(l.id)}
-                        className="mt-3 bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-green-700"
+                        className="mt-3 bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-green-700 active:scale-95 transition"
                       >
                         Отметить как изучено
                       </button>
@@ -100,6 +108,28 @@ export default function LearnPage() {
           <p className="text-slate-500 text-center">Разделов пока нет</p>
         )}
       </div>
+
+      {modalImage && (
+        <div
+          onClick={() => setModalImage(null)}
+          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+        >
+          <div onClick={(e) => e.stopPropagation()} className="max-w-2xl w-full">
+            <div className="flex justify-end mb-2">
+              <button
+                onClick={() => setModalImage(null)}
+                className="text-white bg-white/10 rounded-full w-9 h-9 flex items-center justify-center text-xl"
+              >
+                ×
+              </button>
+            </div>
+            <img src={modalImage} alt="" className="w-full rounded-xl max-h-[70vh] object-contain bg-black" />
+            {modalCaption && (
+              <p className="text-white text-sm mt-3 text-center">{modalCaption}</p>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   )
 }
