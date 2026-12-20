@@ -9,6 +9,8 @@ export default function Home() {
   const [role, setRole] = useState('')
   const [userId, setUserId] = useState('')
   const [lessons, setLessons] = useState<any[]>([])
+  const [sections, setSections] = useState<any[]>([])
+  const [documents, setDocuments] = useState<any[]>([])
   const [progress, setProgress] = useState<any[]>([])
   const [announcements, setAnnouncements] = useState<any[]>([])
   const [reads, setReads] = useState<any[]>([])
@@ -24,12 +26,16 @@ export default function Home() {
       setUserId(data.session.user.id)
       Promise.all([
         supabase.from('lessons').select('*').order('sort_order', { ascending: true }),
+        supabase.from('sections').select('*').order('sort_order', { ascending: true }),
+        supabase.from('documents').select('*'),
         supabase.from('lesson_progress').select('*').eq('user_id', data.session.user.id),
         supabase.from('profiles').select('role').eq('id', data.session.user.id).single(),
         supabase.from('announcements').select('*').order('created_at', { ascending: false }),
         supabase.from('announcement_reads').select('*').eq('user_id', data.session.user.id),
-      ]).then(([l, p, profile, a, r]) => {
+      ]).then(([l, s, d, p, profile, a, r]) => {
         setLessons(l.data ?? [])
+        setSections(s.data ?? [])
+        setDocuments(d.data ?? [])
         setProgress(p.data ?? [])
         setRole(profile.data?.role ?? '')
         setAnnouncements(a.data ?? [])
@@ -64,13 +70,45 @@ export default function Home() {
   if (loading) return <p className="p-6 text-center text-slate-500">Загрузка...</p>
 
   const q = query.trim().toLowerCase()
+
   const filteredLessons = q
     ? lessons.filter(
         (l) =>
-          l.title.toLowerCase().includes(q) ||
-          (l.content ?? '').toLowerCase().includes(q)
+          (l.title ?? '').toLowerCase().includes(q) ||
+          (l.content ?? '').toLowerCase().includes(q) ||
+          (l.image_caption ?? '').toLowerCase().includes(q)
       )
-    : lessons
+    : []
+
+  const filteredSections = q
+    ? sections.filter(
+        (s) =>
+          (s.title ?? '').toLowerCase().includes(q) ||
+          (s.description ?? '').toLowerCase().includes(q)
+      )
+    : []
+
+  const filteredDocuments = q
+    ? documents.filter(
+        (d) =>
+          (d.title ?? '').toLowerCase().includes(q) ||
+          (d.description ?? '').toLowerCase().includes(q)
+      )
+    : []
+
+  const filteredAnnouncements = q
+    ? announcements.filter(
+        (a) =>
+          (a.title ?? '').toLowerCase().includes(q) ||
+          (a.text ?? '').toLowerCase().includes(q)
+      )
+    : []
+
+  const totalFound =
+    filteredLessons.length +
+    filteredSections.length +
+    filteredDocuments.length +
+    filteredAnnouncements.length
 
   const totalLessons = lessons.length
   const completedCount = progress.length
@@ -144,28 +182,101 @@ export default function Home() {
 
         <input
           type="text"
-          placeholder="Поиск по урокам..."
+          placeholder="Поиск по приложению..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="border border-slate-300 p-2.5 w-full rounded-xl mb-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
 
         {q && (
-          <div className="mb-4">
-            <p className="text-sm text-slate-500 mb-2">Найдено уроков: {filteredLessons.length}</p>
-            <div className="space-y-2">
-              {filteredLessons.map((l) => (
-                <details key={l.id} className="bg-white rounded-xl border border-slate-200 p-3">
-                  <summary className="cursor-pointer font-medium text-slate-900">
-                    {l.title}
-                  </summary>
-                  <div className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{l.content}</div>
-                  {l.image_url && (
-                    <img src={l.image_url} alt="" className="mt-3 max-w-full rounded-lg" />
-                  )}
-                </details>
-              ))}
-            </div>
+          <div className="mb-4 space-y-4">
+            <p className="text-sm text-slate-500">Найдено: {totalFound}</p>
+
+            {filteredSections.length > 0 && (
+              <div>
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Разделы</h2>
+                <div className="space-y-2">
+                  {filteredSections.map((s) => (
+                    <a
+                      key={s.id}
+                      href={`/learn?section=${s.id}`}
+                      className="block bg-white rounded-xl border border-slate-200 p-3 hover:shadow-sm transition"
+                    >
+                      <div className="font-medium text-slate-900">{s.title}</div>
+                      {s.description && (
+                        <div className="text-sm text-slate-600 line-clamp-2">{s.description}</div>
+                      )}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredLessons.length > 0 && (
+              <div>
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Темы</h2>
+                <div className="space-y-2">
+                  {filteredLessons.map((l) => (
+                    <a
+                      key={l.id}
+                      href={`/learn?lesson=${l.id}`}
+                      className="block bg-white rounded-xl border border-slate-200 p-3 hover:shadow-sm transition"
+                    >
+                      <div className="font-medium text-slate-900">{l.title}</div>
+                      {(l.content || l.image_caption) && (
+                        <div className="text-sm text-slate-600 line-clamp-2">
+                          {(l.content || l.image_caption).slice(0, 140)}
+                        </div>
+                      )}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredDocuments.length > 0 && (
+              <div>
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Документы</h2>
+                <div className="space-y-2">
+                  {filteredDocuments.map((d) => (
+                    <a
+                      key={d.id}
+                      href="/documents"
+                      className="block bg-white rounded-xl border border-slate-200 p-3 hover:shadow-sm transition"
+                    >
+                      <div className="font-medium text-slate-900">{d.title}</div>
+                      {d.description && (
+                        <div className="text-sm text-slate-600 line-clamp-2">{d.description}</div>
+                      )}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredAnnouncements.length > 0 && (
+              <div>
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Объявления</h2>
+                <div className="space-y-2">
+                  {filteredAnnouncements.map((a) => (
+                    <a
+                      key={a.id}
+                      href="/announcements"
+                      className="block bg-white rounded-xl border border-slate-200 p-3 hover:shadow-sm transition"
+                    >
+                      <div className="font-medium text-slate-900">{a.title}</div>
+                      {a.text && (
+                        <div className="text-sm text-slate-600 line-clamp-2">{a.text.slice(0, 140)}</div>
+                      )}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {totalFound === 0 && (
+              <p className="text-slate-500 text-sm">Ничего не найдено.</p>
+            )}
           </div>
         )}
 
