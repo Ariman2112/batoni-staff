@@ -116,26 +116,19 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-slate-100 pb-10">
-      <header className="bg-slate-900 text-white px-4 py-4 shadow-md">
+      <header className="bg-slate-900 text-white px-4 py-4 shadow-md rounded-b-2xl">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold tracking-tight">Batoni Staff</h1>
             <p className="text-xs text-slate-400">База знаний для сотрудников</p>
           </div>
-          <div className="flex items-center gap-2">
-            <a
-              href="/profile"
-              className="border border-slate-600 px-3 py-1.5 rounded-lg text-sm text-slate-200 hover:bg-slate-800"
-            >
-              Профиль
-            </a>
-            <button
-              onClick={handleLogout}
-              className="border border-slate-600 px-3 py-1.5 rounded-lg text-sm text-slate-200 hover:bg-slate-800"
-            >
-              Выйти
-            </button>
-          </div>
+          <a
+            href="/profile"
+            className="w-10 h-10 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center text-sm font-semibold"
+            title="Профиль"
+          >
+            {(email?.[0] ?? 'U').toUpperCase()}
+          </a>
         </div>
       </header>
 
@@ -292,7 +285,7 @@ export default function Home() {
               <a href="/quiz" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
                 <div className="text-2xl mb-1">❓</div>
                 <div className="font-semibold text-slate-900">Тест</div>
-                <div className="text-xs text-slate-500">Тест</div>
+                <div className="text-xs text-slate-500">Проверь знания</div>
               </a>
 
               <a href="/documents" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
