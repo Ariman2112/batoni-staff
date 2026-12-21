@@ -306,12 +306,17 @@ export default function Home() {
             </div>
 
             {role === 'admin' && (
-              <a href="/announcements" className="flex items-center gap-3 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition w-full">
+              <a href="/announcements" className="relative flex items-center gap-3 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition w-full">
                 <div className="text-2xl">📢</div>
                 <div>
                   <div className="font-semibold text-slate-900">Объявления</div>
                   <div className="text-xs text-slate-500">Важное и задачи</div>
                 </div>
+                {unreadAnnouncements.length > 0 && (
+                  <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1">
+                    {unreadAnnouncements.length}
+                  </span>
+                )}
               </a>
             )}
           </div>
