@@ -266,7 +266,11 @@ export default function Home() {
                       {a.text && (
                         <div className="text-sm text-slate-600 line-clamp-2">{a.text.slice(0, 140)}</div>
                       )}
-                    </a>
+                    {typeof unreadAnnouncements !== "undefined" && unreadAnnouncements.length > 0 && (
+                  <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1">
+                    {unreadAnnouncements.length}
+                  </span>
+                )}</a>
                   ))}
                 </div>
               </div>
