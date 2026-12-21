@@ -46,6 +46,11 @@ export default function ProfilePage() {
     })
   }, [router])
 
+  async function handleLogout() {
+    await supabase.auth.signOut()
+    router.replace('/login')
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault()
     setSaving(true)
@@ -225,6 +230,12 @@ export default function ProfilePage() {
 
           {noteMessage && <p className="text-sm text-slate-600">{noteMessage}</p>}
         </div>
+        <button
+          onClick={handleLogout}
+          className="w-full bg-red-600 text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-red-700 active:scale-95 transition"
+        >
+          Выйти из аккаунта
+        </button>
       </div>
     </main>
   )
