@@ -133,6 +133,16 @@ export default function Home() {
           </a>
         </div>
       </header>
+        <div className="relative mb-4">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+        <input
+          type="text"
+          placeholder="Поиск по приложению..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="border border-slate-300 p-2.5 w-full rounded-xl mb-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        </div>
 
       <div className="max-w-2xl mx-auto p-4">
         {role === 'admin' && unreadAnnouncements.length > 0 && (
@@ -175,13 +185,6 @@ export default function Home() {
           </div>
         </div>
 
-        <input
-          type="text"
-          placeholder="Поиск по приложению..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="border border-slate-300 p-2.5 w-full rounded-xl mb-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
 
         {q && (
           <div className="mb-4 space-y-4">
