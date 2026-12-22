@@ -201,6 +201,7 @@ export default function Home() {
           </div>
         )}
 
+        <p className="text-xs text-red-500">DEBUG: role={role}, announcements={announcements.length}</p>
         <div className="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-slate-200">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-600">Твой прогресс</span>
