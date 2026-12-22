@@ -140,7 +140,7 @@ export default function Home() {
           placeholder="Поиск по приложению..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="border border-slate-300 p-2.5 w-full rounded-xl mb-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="border border-slate-300 p-2.5 pl-9 w-full rounded-xl mb-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         </div>
 
