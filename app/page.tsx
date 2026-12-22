@@ -135,7 +135,7 @@ export default function Home() {
           (a.title ?? '').toLowerCase().includes(q) ||
           (a.text ?? '').toLowerCase().includes(q)
       )
-    : []
+    : announcements
 
   const totalFound =
     filteredLessons.length +
