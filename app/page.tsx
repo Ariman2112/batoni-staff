@@ -134,7 +134,7 @@ export default function Home() {
         </div>
       </header>
         <div className="relative max-w-2xl mx-auto px-4 mt-3 mb-3">
-          <span className="absolute left-4 inset-y-0 flex items-center text-slate-400 pointer-events-none">
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </span>
         <input
