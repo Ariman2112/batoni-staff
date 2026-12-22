@@ -17,6 +17,7 @@ export default function Home() {
   const [reads, setReads] = useState<any[]>([])
   const [query, setQuery] = useState('')
   const [isStandalone, setIsStandalone] = useState(true)
+  const [skipInstall, setSkipInstall] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
@@ -75,7 +76,7 @@ export default function Home() {
 
   if (loading) return <p className="p-6 text-center text-slate-500">Загрузка...</p>
 
-  if (!isStandalone) {
+  if (!isStandalone && !skipInstall) {
     return (
       <main className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 max-w-sm text-center">
@@ -90,6 +91,12 @@ export default function Home() {
           <p className="text-sm text-slate-700 text-left">
             <b>Android (Chrome):</b> меню (⋮) → «Установить приложение»
           </p>
+          <button
+            onClick={() => setSkipInstall(true)}
+            className="mt-4 w-full border border-slate-300 text-slate-700 px-4 py-2 rounded-xl text-sm hover:bg-slate-50"
+          >
+            Продолжить в браузере
+          </button>
         </div>
       </main>
     )
