@@ -86,6 +86,11 @@ export default function AdminAnnouncementsPage() {
         setMessage('Ошибка: ' + error.message)
       } else {
         setMessage('Объявление добавлено!')
+        await fetch('/api/push/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: 'Новое объявление', body: title, url: '/announcements' }),
+        }).catch(() => {})
         cancelEdit()
         loadData()
       }
