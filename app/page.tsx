@@ -48,7 +48,7 @@ export default function Home() {
         setAnnouncements(a.data ?? [])
         setReads(r.data ?? [])
         setLoading(false)
-      })
+      }).catch((err) => { console.error('LOAD ERROR:', err); setLoading(false) })
     })
   }, [router])
 
