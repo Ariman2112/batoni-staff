@@ -16,6 +16,7 @@ export default function Home() {
   const [announcements, setAnnouncements] = useState<any[]>([])
   const [reads, setReads] = useState<any[]>([])
   const [query, setQuery] = useState('')
+  const [isStandalone, setIsStandalone] = useState(true)
   const router = useRouter()
 
   useEffect(() => {
@@ -26,6 +27,9 @@ export default function Home() {
       }
       setUserId(data.session.user.id)
       setEmail(data.session.user.email ?? '')
+      if (typeof window !== 'undefined') {
+        setIsStandalone(window.matchMedia('(display-mode: standalone)').matches)
+      }
       Promise.all([
         supabase.from('lessons').select('*').order('sort_order', { ascending: true }),
         supabase.from('sections').select('*').order('sort_order', { ascending: true }),
@@ -70,6 +74,26 @@ export default function Home() {
   }
 
   if (loading) return <p className="p-6 text-center text-slate-500">Загрузка...</p>
+
+  if (!isStandalone) {
+    return (
+      <main className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 max-w-sm text-center">
+          <div className="text-4xl mb-3">📲</div>
+          <h1 className="text-lg font-bold text-slate-900 mb-2">Установите приложение</h1>
+          <p className="text-sm text-slate-600 mb-3">
+            Чтобы пользоваться приложением, добавьте его на главный экран:
+          </p>
+          <p className="text-sm text-slate-700 text-left mb-2">
+            <b>iPhone (Safari):</b> Поделиться → «На экран «Домой»» → Добавить
+          </p>
+          <p className="text-sm text-slate-700 text-left">
+            <b>Android (Chrome):</b> меню (⋮) → «Установить приложение»
+          </p>
+        </div>
+      </main>
+    )
+  }
 
   const q = query.trim().toLowerCase()
 
