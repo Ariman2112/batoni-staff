@@ -179,7 +179,7 @@ export default function Home() {
           </div>
           <div className="w-full bg-[#F5F7FA] rounded-full h-2">
             <div
-              className="bg-blue-600 h-2 rounded-full transition-all"
+              className="bg-gradient-to-r from-[#3B82F6] to-[#6366F1] h-2 rounded-full transition-all"
               style={{
                 width: totalLessons ? `${(completedCount / totalLessons) * 100}%` : '0%',
               }}
