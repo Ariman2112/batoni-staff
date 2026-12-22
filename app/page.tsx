@@ -117,8 +117,8 @@ export default function Home() {
   const unreadAnnouncements = announcements.filter((a) => !isRead(a.id))
 
   return (
-    <main className="min-h-screen bg-slate-100 pb-10">
-      <header className="bg-slate-900 text-white px-4 py-4 shadow-md rounded-b-2xl">
+    <main className="min-h-screen bg-[#F5F7FA] pb-10">
+      <header className="bg-gradient-to-r from-[#1E2A44] to-[#2B3F6B] text-white px-4 py-4 shadow-md rounded-b-2xl">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold tracking-tight">Batoni Staff</h1>
@@ -177,7 +177,7 @@ export default function Home() {
               {completedCount} из {totalLessons}
             </span>
           </div>
-          <div className="w-full bg-slate-100 rounded-full h-2">
+          <div className="w-full bg-[#F5F7FA] rounded-full h-2">
             <div
               className="bg-blue-600 h-2 rounded-full transition-all"
               style={{
