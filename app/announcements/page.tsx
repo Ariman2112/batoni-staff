@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/supabase'
+import PushSubscribeButton from '@/app/components/PushSubscribeButton'
 
 export default function AnnouncementsPage() {
   const [loading, setLoading] = useState(true)
@@ -58,6 +59,7 @@ export default function AnnouncementsPage() {
       </header>
 
       <div className="max-w-2xl mx-auto p-4 space-y-4">
+        <PushSubscribeButton />
         {announcements.map((a) => (
           <div key={a.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
             <h2 className="text-lg font-semibold text-slate-900">{a.title}</h2>
