@@ -133,7 +133,7 @@ export default function Home() {
           </a>
         </div>
       </header>
-        <div className="relative mb-4">
+        <div className="relative max-w-2xl mx-auto px-4 mt-3 mb-3">
           <span className="absolute left-3 top-[13px] text-slate-400 pointer-events-none">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </span>
@@ -142,11 +142,11 @@ export default function Home() {
           placeholder="Поиск по приложению..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="border border-slate-300 p-2.5 pl-9 w-full rounded-xl mb-4 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="border border-slate-300 p-2.5 pl-9 w-full rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         </div>
 
-      <div className="max-w-2xl mx-auto p-4">
+      <div className="max-w-2xl mx-auto px-4 pb-4 space-y-3">
         {role === 'admin' && unreadAnnouncements.length > 0 && (
           <div className="mb-4 space-y-2">
             {unreadAnnouncements.map((a) => (
