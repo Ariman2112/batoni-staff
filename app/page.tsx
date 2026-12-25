@@ -285,7 +285,10 @@ export default function Home() {
               </div>
             )}
 
-            {filteredAnnouncements.length > 0 && (
+            
+
+        {!q && (
+          {filteredAnnouncements.length > 0 && (
               <div>
                 <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Объявления</h2>
                 <div className="space-y-2">
@@ -314,8 +317,6 @@ export default function Home() {
             )}
           </div>
         )}
-
-        {!q && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <a href="/learn" className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition">
