@@ -206,6 +206,7 @@ export default function Home() {
             <span className="text-sm font-medium text-slate-900">
               {completedCount} из {totalLessons}
             </span>
+          <p className="text-xs text-red-500">ANNCOUNT: {announcements.length}</p>
           </div>
           <div className="w-full bg-[#F5F7FA] rounded-full h-2">
             <div
