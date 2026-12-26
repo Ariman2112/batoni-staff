@@ -179,7 +179,7 @@ export default function Home() {
       </div>
 
       <div className="max-w-2xl mx-auto px-4 pb-4 space-y-3">
-        {role === 'admin' && unreadAnnouncements.length > 0 && (
+        {unreadAnnouncements.length > 0 && (
           <div className="mb-4 space-y-2">
             {unreadAnnouncements.map((a) => (
               <div
@@ -285,30 +285,7 @@ export default function Home() {
               </div>
             )}
 
-            {filteredAnnouncements.length > 0 && (
-              <div>
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Объявления</h2>
-                <div className="space-y-2">
-                  {filteredAnnouncements.map((a) => (
-                    <a
-                      key={a.id}
-                      href="/announcements"
-                      className="relative block bg-white rounded-xl border border-slate-200 p-3 hover:shadow-sm transition"
-                    >
-                      <div className="font-medium text-slate-900">{a.title}</div>
-                      {a.text && (
-                        <div className="text-sm text-slate-600 line-clamp-2">{a.text.slice(0, 140)}</div>
-                      )}
-                      {!isRead(a.id) && (
-                        <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1">
-                          1
-                        </span>
-                      )}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
+            
 
             {totalFound === 0 && (
               <p className="text-slate-500 text-sm">Ничего не найдено.</p>
@@ -382,7 +359,6 @@ export default function Home() {
                 )}
               </div>
 
-              {role === 'admin' && (
                 <a href="/announcements" className="relative flex items-center gap-3 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition w-full">
                   <div className="w-10 h-10 rounded-xl bg-[#FFF4E0] flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
@@ -397,7 +373,6 @@ export default function Home() {
                     </span>
                   )}
                 </a>
-              )}
             </div>
           </>
         )}
