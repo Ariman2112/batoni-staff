@@ -288,6 +288,7 @@ export default function Home() {
             
 
         {!q && (
+          <div className="space-y-3">
           {filteredAnnouncements.length > 0 && (
               <div>
                 <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Объявления</h2>
@@ -312,7 +313,8 @@ export default function Home() {
               </div>
             )}
 
-            {totalFound === 0 && (
+            </div>
+          {totalFound === 0 && (
               <p className="text-slate-500 text-sm">Ничего не найдено.</p>
             )}
           </div>
