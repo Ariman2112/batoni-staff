@@ -186,7 +186,9 @@ export default function Home() {
                 key={a.id}
                 className="bg-yellow-50 border border-yellow-300 rounded-xl px-3 py-2 shadow-sm flex items-center gap-2"
               >
-                <span className="text-base shrink-0">📢</span>
+                <div className="w-8 h-8 rounded-lg bg-[#FFF4E0] flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-slate-900 truncate">{a.title}</div>
                   <div className="text-xs text-slate-700 line-clamp-2">{a.text}</div>
