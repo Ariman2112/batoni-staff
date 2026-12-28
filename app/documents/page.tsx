@@ -47,7 +47,13 @@ export default function DocumentsPage() {
         {documents.map((d) => {
           const isPdf = d.file_url.toLowerCase().endsWith('.pdf')
           return (
-            <div key={d.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <a
+              key={d.id}
+              href={d.file_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:shadow-md transition"
+            >
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#E7F6EC] flex items-center justify-center shrink-0">
                   <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -55,27 +61,19 @@ export default function DocumentsPage() {
                 <div className="flex-1 min-w-0">
                   <h2 className="font-semibold text-slate-900">{d.title}</h2>
                   {d.description && (
-                    <p className="text-sm text-slate-500 mt-1">{d.description}</p>
+                    <p className="text-sm text-slate-500 mt-1 line-clamp-2">{d.description}</p>
                   )}
                   <p className="text-xs text-slate-400 mt-1">
-                    {new Date(d.created_at).toLocaleDateString('ru-RU', {
+                    Обновлено {new Date(d.created_at).toLocaleDateString('ru-RU', {
                       day: 'numeric',
                       month: 'long',
                       year: 'numeric',
                     })}
                   </p>
                 </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-300 shrink-0 mt-1"><path d="m9 18 6-6-6-6"/></svg>
               </div>
-
-              <a
-                href={d.file_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block mt-3 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700"
-              >
-                {isPdf ? 'Открыть PDF' : 'Открыть'}
-              </a>
-            </div>
+            </a>
           )
         })}
         {documents.length === 0 && (
