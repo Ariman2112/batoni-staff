@@ -295,32 +295,6 @@ export default function Home() {
 
         {!q && (
           <>
-            <div className="space-y-3">
-              {filteredAnnouncements.length > 0 && (
-                <div>
-                  <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Объявления</h2>
-                  <div className="space-y-2">
-                    {filteredAnnouncements.map((a) => (
-                      <a
-                        key={a.id}
-                        href="/announcements"
-                        className="relative block bg-white rounded-xl border border-slate-200 p-3 hover:shadow-sm transition"
-                      >
-                        <div className="font-medium text-slate-900">{a.title}</div>
-                        {a.text && (
-                          <div className="text-sm text-slate-600 line-clamp-2">{a.text.slice(0, 140)}</div>
-                        )}
-                        {!isRead(a.id) && (
-                          <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1">
-                            1
-                          </span>
-                        )}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
 
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
