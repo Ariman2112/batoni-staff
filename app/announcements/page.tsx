@@ -79,7 +79,10 @@ export default function AnnouncementsPage() {
             <div className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{a.text}</div>
             <div className="mt-3">
               {isRead(a.id) ? (
-                <span className="text-sm text-green-600 font-medium">✅ Вы ознакомлены</span>
+                <span className="flex items-center gap-1.5 text-sm text-green-600 font-medium">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  Вы ознакомлены
+                </span>
               ) : (
                 <button
                   onClick={() => markRead(a.id)}

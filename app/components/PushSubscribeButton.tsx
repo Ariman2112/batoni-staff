@@ -78,8 +78,9 @@ export default function PushSubscribeButton() {
 
   if (status === 'subscribed') {
     return (
-      <div className="text-sm text-green-600 bg-green-50 px-4 py-2 rounded-xl">
-        ✓ Уведомления включены
+      <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 px-4 py-2 rounded-xl">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        Уведомления включены
       </div>
     )
   }
@@ -96,9 +97,10 @@ export default function PushSubscribeButton() {
     <button
       onClick={subscribe}
       disabled={loading}
-      className="text-sm font-medium text-white bg-[#2B3F6B] px-4 py-2 rounded-xl disabled:opacity-50"
+      className="flex items-center gap-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 px-4 py-2 rounded-xl hover:bg-slate-50 disabled:opacity-50 transition"
     >
-      {loading ? 'Подключаем...' : '🔔 Включить уведомления'}
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      {loading ? 'Подключаем...' : 'Включить уведомления'}
     </button>
   )
 }
