@@ -1,5 +1,6 @@
 'use client'
 
+import LoadingScreen from '@/app/components/LoadingScreen'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/supabase'
@@ -59,7 +60,7 @@ export default function QuizPage() {
   const allAnswered = questions.length > 0 && questions.every((q) => answers[q.id] !== undefined)
   const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length
 
-  if (loading) return <p className="p-6 text-center text-slate-500">Загрузка...</p>
+  if (loading) return <LoadingScreen />
 
   return (
     <main className="min-h-screen bg-slate-100 pb-10">

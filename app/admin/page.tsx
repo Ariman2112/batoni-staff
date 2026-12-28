@@ -1,5 +1,6 @@
 'use client'
 
+import LoadingScreen from '@/app/components/LoadingScreen'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/supabase'
@@ -33,7 +34,7 @@ export default function AdminPage() {
     })
   }, [router])
 
-  if (loading) return <p className="p-6 text-center text-slate-500">Проверка доступа...</p>
+  if (loading) return <LoadingScreen />
 
   return (
     <main className="min-h-screen bg-slate-100 pb-10">
