@@ -7,6 +7,7 @@ import { supabase } from '@/supabase'
 export default function DocumentsPage() {
   const [loading, setLoading] = useState(true)
   const [documents, setDocuments] = useState<any[]>([])
+  const [query, setQuery] = useState('')
   const router = useRouter()
 
   useEffect(() => {
@@ -44,7 +45,28 @@ export default function DocumentsPage() {
       </header>
 
       <div className="max-w-2xl mx-auto p-4 space-y-3">
-        {documents.map((d) => {
+        <div className="relative">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input
+            type="text"
+            placeholder="Поиск по документам..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="border border-slate-300 p-2.5 pl-10 w-full rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        {documents
+          .filter((d) => {
+            const q = query.trim().toLowerCase()
+            if (!q) return true
+            return (
+              (d.title ?? '').toLowerCase().includes(q) ||
+              (d.description ?? '').toLowerCase().includes(q)
+            )
+          })
+          .map((d) => {
           const isPdf = d.file_url.toLowerCase().endsWith('.pdf')
           return (
             <a
