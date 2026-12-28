@@ -116,7 +116,15 @@ export default function QuizPage() {
             )}
 
             {questions.length === 0 && (
-              <p className="text-slate-500 text-center">Вопросов пока нет</p>
+              <div className="flex flex-col items-center justify-center text-center py-16 px-4">
+                <div className="w-16 h-16 rounded-2xl bg-[#F1EAFE] flex items-center justify-center mb-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <h2 className="text-lg font-semibold text-slate-900 mb-1">Вопросов пока нет</h2>
+                <p className="text-sm text-slate-500 max-w-xs">
+                  Тест появится после прохождения обучения — загляните в раздел «Обучение».
+                </p>
+              </div>
             )}
           </>
         )}
