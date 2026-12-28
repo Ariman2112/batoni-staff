@@ -9,6 +9,10 @@ export default function AdminUsersPage() {
   const [users, setUsers] = useState<any[]>([])
   const [totalLessons, setTotalLessons] = useState(0)
   const [progressByUser, setProgressByUser] = useState<Record<string, number>>({})
+  const [lessons, setLessons] = useState<any[]>([])
+  const [progressList, setProgressList] = useState<any[]>([])
+  const [readsList, setReadsList] = useState<any[]>([])
+  const [expanded, setExpanded] = useState<string | null>(null)
   const [message, setMessage] = useState('')
   const router = useRouter()
 
@@ -35,12 +39,16 @@ export default function AdminUsersPage() {
   }, [router])
 
   async function loadData() {
-    const [p, prog, l] = await Promise.all([
+    const [p, prog, l, reads] = await Promise.all([
       supabase.rpc('get_all_profiles'),
-      supabase.from('lesson_progress').select('user_id'),
-      supabase.from('lessons').select('id'),
+      supabase.from('lesson_progress').select('*'),
+      supabase.from('lessons').select('id, title'),
+      supabase.from('announcement_reads').select('*'),
     ])
     setUsers((p.data as any[]) ?? [])
+    setLessons(l.data ?? [])
+    setProgressList(prog.data ?? [])
+    setReadsList(reads.data ?? [])
     setTotalLessons(l.data?.length ?? 0)
     const counts: Record<string, number> = {}
     ;(prog.data ?? []).forEach((row: any) => {
@@ -59,6 +67,15 @@ export default function AdminUsersPage() {
     }
   }
 
+  function lessonsOfUser(userId: string) {
+    const ids = progressList.filter((r) => r.user_id === userId).map((r) => r.lesson_id)
+    return lessons.filter((l) => ids.includes(l.id))
+  }
+
+  function readsOfUser(userId: string) {
+    return readsList.filter((r) => r.user_id === userId).length
+  }
+
   if (loading) return <p className="p-6 text-center text-slate-500">Загрузка...</p>
 
   return (
@@ -71,45 +88,90 @@ export default function AdminUsersPage() {
       </header>
 
       <div className="max-w-2xl mx-auto p-4 space-y-3">
-        {users.map((u) => (
-          <div key={u.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="font-semibold text-slate-900">
-                  {u.full_name || '(без имени)'}
-                </div>
-                <div className="text-xs text-slate-500">{u.email}</div>
-              </div>
-              <select
-                value={u.role}
-                onChange={(e) => changeRole(u.id, e.target.value)}
-                className="border border-slate-300 rounded-lg text-xs p-1.5"
+        {users.map((u) => {
+          const isOpen = expanded === u.id
+          const done = progressByUser[u.id] ?? 0
+          const userLessons = lessonsOfUser(u.id)
+          const reads = readsOfUser(u.id)
+          return (
+            <div key={u.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+              <div
+                className="flex items-center justify-between cursor-pointer"
+                onClick={() => setExpanded(isOpen ? null : u.id)}
               >
-                <option value="reader">reader</option>
-                <option value="editor">editor</option>
-                <option value="admin">admin</option>
-              </select>
-            </div>
-            <div className="mt-3">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs text-slate-500">Прогресс</span>
-                <span className="text-xs font-medium text-slate-700">
-                  {progressByUser[u.id] ?? 0} из {totalLessons}
-                </span>
+                <div>
+                  <div className="font-semibold text-slate-900">
+                    {u.full_name || '(без имени)'}
+                  </div>
+                  <div className="text-xs text-slate-500">{u.email}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={u.role}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) => changeRole(u.id, e.target.value)}
+                    className="border border-slate-300 rounded-lg text-xs p-1.5"
+                  >
+                    <option value="reader">reader</option>
+                    <option value="editor">editor</option>
+                    <option value="admin">admin</option>
+                  </select>
+                  <span className="text-slate-400 text-sm">{isOpen ? '▲' : '▼'}</span>
+                </div>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-1.5">
-                <div
-                  className="bg-blue-600 h-1.5 rounded-full"
-                  style={{
-                    width: totalLessons
-                      ? `${((progressByUser[u.id] ?? 0) / totalLessons) * 100}%`
-                      : '0%',
-                  }}
-                />
+
+              {isOpen && (
+                <div className="mt-3 pt-3 border-t border-slate-100 space-y-2">
+                  <div className="text-sm text-slate-700">
+                    <span className="text-slate-500">Дата рождения: </span>
+                    {u.birth_date || '—'}
+                  </div>
+                  <div className="text-sm text-slate-700">
+                    <span className="text-slate-500">Регистрация: </span>
+                    {u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}
+                  </div>
+                  <div className="text-sm text-slate-700">
+                    <span className="text-slate-500">Прочитано объявлений: </span>
+                    {reads}
+                  </div>
+                  <div className="text-sm text-slate-700">
+                    <span className="text-slate-500">Пройдено уроков: </span>
+                    {done} из {totalLessons}
+                  </div>
+                  {userLessons.length > 0 && (
+                    <div>
+                      <div className="text-xs text-slate-500 mb-1">Изученные уроки:</div>
+                      <ul className="text-sm text-slate-700 list-disc list-inside space-y-0.5">
+                        {userLessons.map((l: any) => (
+                          <li key={l.id}>{l.title}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="mt-3">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs text-slate-500">Прогресс</span>
+                  <span className="text-xs font-medium text-slate-700">
+                    {done} из {totalLessons}
+                  </span>
+                </div>
+                <div className="w-full bg-slate-100 rounded-full h-1.5">
+                  <div
+                    className="bg-blue-600 h-1.5 rounded-full"
+                    style={{
+                      width: totalLessons
+                        ? `${(done / totalLessons) * 100}%`
+                        : '0%',
+                    }}
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
         {users.length === 0 && <p className="text-slate-500 text-center">Сотрудников пока нет</p>}
         {message && <p className="text-sm text-slate-600">{message}</p>}
       </div>
