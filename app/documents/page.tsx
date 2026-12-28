@@ -49,7 +49,9 @@ export default function DocumentsPage() {
           return (
             <div key={d.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
               <div className="flex items-start gap-3">
-                <div className="text-3xl shrink-0">{isPdf ? '📕' : '📄'}</div>
+                <div className="w-10 h-10 rounded-xl bg-[#E7F6EC] flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="font-semibold text-slate-900">{d.title}</h2>
                   {d.description && (
