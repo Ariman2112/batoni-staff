@@ -12,6 +12,7 @@ export default function LearnPage() {
   const [userId, setUserId] = useState('')
   const [modalImage, setModalImage] = useState<string | null>(null)
   const [modalCaption, setModalCaption] = useState<string>('')
+  const [openLesson, setOpenLesson] = useState<number | null>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -77,36 +78,62 @@ export default function LearnPage() {
             <div className="mt-3 space-y-2">
               {lessons
                 .filter((l) => l.section_id === s.id)
-                .map((l) => (
-                  <details key={l.id} className="rounded-xl border border-slate-200 p-3">
-                    <summary className="cursor-pointer font-medium text-slate-900">
-                      {isCompleted(l.id) ? '✅ ' : ''}
-                      {l.title}
-                    </summary>
-                    <div className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
-                      {l.content}
+                .map((l) => {
+                  const open = openLesson === l.id
+                  const done = isCompleted(l.id)
+                  return (
+                    <div key={l.id} className="rounded-xl border border-slate-200 overflow-hidden">
+                      <button
+                        onClick={() => setOpenLesson(open ? null : l.id)}
+                        className="w-full flex items-center gap-3 p-3 text-left hover:bg-slate-50 transition"
+                      >
+                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${done ? 'bg-green-100' : 'bg-[#E8F0FE]'}`}>
+                          {done ? (
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                          ) : (
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                          )}
+                        </div>
+                        <span className="flex-1 font-medium text-slate-900">{l.title}</span>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="18" height="18" viewBox="0 0 24 24"
+                          fill="none" stroke="currentColor" strokeWidth="2"
+                          strokeLinecap="round" strokeLinejoin="round"
+                          className={`text-slate-400 transition-transform ${open ? 'rotate-90' : ''}`}
+                        >
+                          <path d="m9 18 6-6-6-6"/>
+                        </svg>
+                      </button>
+                      {open && (
+                        <div className="px-3 pb-3">
+                          <div className="whitespace-pre-wrap text-sm text-slate-700">
+                            {l.content}
+                          </div>
+                          {l.image_url && (
+                            <button
+                              onClick={() => {
+                                setModalImage(l.image_url)
+                                setModalCaption(l.image_caption ?? '')
+                              }}
+                              className="mt-3 block"
+                            >
+                              <img src={l.image_url} alt="" className="max-w-full rounded-lg cursor-zoom-in" />
+                            </button>
+                          )}
+                          {!done && (
+                            <button
+                              onClick={() => markCompleted(l.id)}
+                              className="mt-3 bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-green-700 active:scale-95 transition"
+                            >
+                              Отметить как изучено
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
-                    {l.image_url && (
-                      <button
-                        onClick={() => {
-                          setModalImage(l.image_url)
-                          setModalCaption(l.image_caption ?? '')
-                        }}
-                        className="mt-3 block"
-                      >
-                        <img src={l.image_url} alt="" className="max-w-full rounded-lg cursor-zoom-in" />
-                      </button>
-                    )}
-                    {!isCompleted(l.id) && (
-                      <button
-                        onClick={() => markCompleted(l.id)}
-                        className="mt-3 bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-green-700 active:scale-95 transition"
-                      >
-                        Отметить как изучено
-                      </button>
-                    )}
-                  </details>
-                ))}
+                  )
+                })}
             </div>
           </div>
         ))}
