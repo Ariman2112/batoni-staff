@@ -34,6 +34,7 @@ export default function QuizPage() {
   }, [router])
 
   function handleAnswer(questionId: number, optionId: number) {
+    if (showResult) return
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }))
   }
 
@@ -56,6 +57,7 @@ export default function QuizPage() {
   }
 
   const allAnswered = questions.length > 0 && questions.every((q) => answers[q.id] !== undefined)
+  const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length
 
   if (loading) return <p className="p-6 text-center text-slate-500">Загрузка...</p>
 
@@ -77,29 +79,57 @@ export default function QuizPage() {
       <div className="max-w-2xl mx-auto p-4 space-y-4">
         {!showResult && (
           <>
-            {questions.map((qq) => {
+            {questions.length > 0 && (
+              <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-slate-600">
+                    Вопрос {answeredCount} из {questions.length}
+                  </span>
+                  <span className="text-sm font-medium text-slate-900">
+                    {Math.round((answeredCount / questions.length) * 100)}%
+                  </span>
+                </div>
+                <div className="w-full bg-slate-100 rounded-full h-2">
+                  <div
+                    className="bg-gradient-to-r from-[#7C3AED] to-[#A78BFA] h-2 rounded-full transition-all"
+                    style={{ width: `${(answeredCount / questions.length) * 100}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {questions.map((qq, qi) => {
               const qOptions = options.filter((o) => o.question_id === qq.id)
               const lesson = lessons.find((l) => l.id === qq.lesson_id)
               return (
                 <div key={qq.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
                   {lesson && <p className="text-xs text-slate-400 mb-1">{lesson.title}</p>}
-                  <p className="text-sm font-medium text-slate-900 mb-2">{qq.question}</p>
+                  <p className="text-sm font-medium text-slate-900 mb-2">
+                    {qi + 1}. {qq.question}
+                  </p>
                   <div className="space-y-1.5">
-                    {qOptions.map((o) => (
-                      <label
-                        key={o.id}
-                        className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"
-                      >
-                        <input
-                          type="radio"
-                          name={`question-${qq.id}`}
-                          checked={answers[qq.id] === o.id}
-                          onChange={() => handleAnswer(qq.id, o.id)}
-                          className="accent-blue-600"
-                        />
-                        {o.option_text}
-                      </label>
-                    ))}
+                    {qOptions.map((o) => {
+                      const chosen = answers[qq.id] === o.id
+                      return (
+                        <label
+                          key={o.id}
+                          className={`flex items-center gap-2 text-sm p-2 rounded-lg cursor-pointer transition ${
+                            chosen
+                              ? 'bg-blue-50 border border-blue-400 text-slate-900'
+                              : 'border border-transparent text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name={`question-${qq.id}`}
+                            checked={chosen}
+                            onChange={() => handleAnswer(qq.id, o.id)}
+                            className="accent-blue-600"
+                          />
+                          {o.option_text}
+                        </label>
+                      )
+                    })}
                   </div>
                 </div>
               )
@@ -130,18 +160,57 @@ export default function QuizPage() {
         )}
 
         {showResult && result && (
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 text-center">
-            <div className="text-4xl mb-3">📊</div>
-            <h2 className="text-lg font-semibold text-slate-900 mb-2">Результат</h2>
-            <p className="text-green-600 font-medium">Верно: {result.correct}</p>
-            <p className="text-red-600 font-medium">Неверно: {result.wrong}</p>
-            <button
-              onClick={handleReset}
-              className="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 active:scale-95 transition"
-            >
-              Пройти заново
-            </button>
-          </div>
+          <>
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-[#E8F0FE] flex items-center justify-center mx-auto mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              </div>
+              <h2 className="text-lg font-semibold text-slate-900 mb-2">Результат</h2>
+              <p className="text-green-600 font-medium">Верно: {result.correct}</p>
+              <p className="text-red-600 font-medium">Неверно: {result.wrong}</p>
+              <button
+                onClick={handleReset}
+                className="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 active:scale-95 transition"
+              >
+                Пройти заново
+              </button>
+            </div>
+
+            {questions.map((qq, qi) => {
+              const qOptions = options.filter((o) => o.question_id === qq.id)
+              const lesson = lessons.find((l) => l.id === qq.lesson_id)
+              const chosenId = answers[qq.id]
+              return (
+                <div key={qq.id} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                  {lesson && <p className="text-xs text-slate-400 mb-1">{lesson.title}</p>}
+                  <p className="text-sm font-medium text-slate-900 mb-2">
+                    {qi + 1}. {qq.question}
+                  </p>
+                  <div className="space-y-1.5">
+                    {qOptions.map((o) => {
+                      const isChosen = chosenId === o.id
+                      const isCorrect = o.is_correct
+                      let cls = 'border border-transparent text-slate-700'
+                      if (isCorrect) cls = 'bg-green-50 border border-green-400 text-green-900'
+                      else if (isChosen && !isCorrect) cls = 'bg-red-50 border border-red-400 text-red-900'
+                      return (
+                        <div key={o.id} className={`flex items-center gap-2 text-sm p-2 rounded-lg ${cls}`}>
+                          {isCorrect ? (
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                          ) : isChosen ? (
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                          ) : (
+                            <span className="w-4 h-4" />
+                          )}
+                          {o.option_text}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })}
+          </>
         )}
       </div>
     </main>
