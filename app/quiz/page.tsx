@@ -1,9 +1,9 @@
 'use client'
 
-import LoadingScreen from '@/app/components/LoadingScreen'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/supabase'
+import LoadingScreen from '@/app/components/LoadingScreen'
 
 export default function QuizPage() {
   const [loading, setLoading] = useState(true)
@@ -13,6 +13,8 @@ export default function QuizPage() {
   const [answers, setAnswers] = useState<Record<number, number>>({})
   const [showResult, setShowResult] = useState(false)
   const [result, setResult] = useState<{ correct: number; wrong: number } | null>(null)
+  const [userId, setUserId] = useState('')
+  const [saving, setSaving] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
@@ -21,25 +23,42 @@ export default function QuizPage() {
         router.replace('/login')
         return
       }
+      const uid = data.session.user.id
+      setUserId(uid)
       Promise.all([
         supabase.from('quiz_questions').select('*'),
         supabase.from('quiz_options').select('*'),
         supabase.from('lessons').select('*'),
-      ]).then(([q, o, l]) => {
+        supabase.from('quiz_answers').select('*').eq('user_id', uid),
+      ]).then(([q, o, l, a]) => {
         setQuestions(q.data ?? [])
         setOptions(o.data ?? [])
         setLessons(l.data ?? [])
+        const saved: Record<number, number> = {}
+        ;(a.data ?? []).forEach((row: any) => {
+          saved[row.question_id] = row.option_id
+        })
+        setAnswers(saved)
         setLoading(false)
       })
     })
   }, [router])
 
-  function handleAnswer(questionId: number, optionId: number) {
+  async function handleAnswer(questionId: number, optionId: number) {
     if (showResult) return
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }))
+    setSaving(true)
+    const { error } = await supabase
+      .from('quiz_answers')
+      .upsert(
+        { user_id: userId, question_id: questionId, option_id: optionId },
+        { onConflict: 'user_id,question_id' }
+      )
+    if (error) console.error('SAVE ERROR:', error.message)
+    setSaving(false)
   }
 
-  function handleShowResult() {
+  async function handleShowResult() {
     let correct = 0
     let wrong = 0
     questions.forEach((q) => {
@@ -51,10 +70,11 @@ export default function QuizPage() {
     setShowResult(true)
   }
 
-  function handleReset() {
+  async function handleReset() {
     setAnswers({})
     setResult(null)
     setShowResult(false)
+    await supabase.from('quiz_answers').delete().eq('user_id', userId)
   }
 
   const allAnswered = questions.length > 0 && questions.every((q) => answers[q.id] !== undefined)
@@ -96,6 +116,14 @@ export default function QuizPage() {
                     style={{ width: `${(answeredCount / questions.length) * 100}%` }}
                   />
                 </div>
+                {answeredCount > 0 && !allAnswered && (
+                  <button
+                    onClick={handleReset}
+                    className="mt-3 text-xs text-slate-500 underline"
+                  >
+                    Начать заново
+                  </button>
+                )}
               </div>
             )}
 
@@ -142,7 +170,7 @@ export default function QuizPage() {
                 disabled={!allAnswered}
                 className="w-full bg-blue-600 text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-700 disabled:opacity-50 active:scale-95 transition"
               >
-                {allAnswered ? 'Показать результат' : 'Ответьте на все вопросы'}
+                {allAnswered ? 'Показать результат' : `Ответьте на все вопросы (${answeredCount}/${questions.length})`}
               </button>
             )}
 
@@ -153,7 +181,7 @@ export default function QuizPage() {
                 </div>
                 <h2 className="text-lg font-semibold text-slate-900 mb-1">Вопросов пока нет</h2>
                 <p className="text-sm text-slate-500 max-w-xs">
-                  Тест появится после прохождения обучения — загляните в раздел «Обучение».
+                  Тест появится позже — загляните в раздел «Обучение».
                 </p>
               </div>
             )}
