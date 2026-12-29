@@ -113,9 +113,15 @@ export default function AdminAnnouncementsPage() {
 
   return (
     <main className="min-h-screen bg-slate-100 pb-10">
-      <header className="bg-slate-900 text-white px-4 py-4 shadow-md">
-        <div className="max-w-2xl mx-auto flex items-center justify-between">
-          <a href="/admin" className="text-sm text-slate-300">← В админку</a>
+            <header className="bg-slate-900 text-white px-4 py-4 shadow-md">
+        <div className="max-w-2xl mx-auto relative flex items-center justify-center h-7">
+          <a
+            href="/admin"
+            className="absolute left-0 flex items-center text-slate-300 hover:text-white transition"
+            title="В админку"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </a>
           <h1 className="text-lg font-bold">Объявления</h1>
         </div>
       </header>
