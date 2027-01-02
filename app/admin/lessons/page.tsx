@@ -202,7 +202,21 @@ export default function AdminLessonsPage() {
               }}
               className="w-full"
             />
-            {imageUrl && <img src={imageUrl} alt="" className="w-40 rounded-lg" />}
+            {imageUrl && (
+              <div className="flex items-center gap-3">
+                <img src={imageUrl} alt="" className="w-40 rounded-lg" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImageUrl('')
+                    setImageCaption('')
+                  }}
+                  className="text-sm text-red-600 border border-red-300 px-3 py-1.5 rounded-lg hover:bg-red-50"
+                >
+                  Удалить фото
+                </button>
+              </div>
+            )}
             <input
               type="text"
               placeholder="Подпись к фото (что на нём)"
